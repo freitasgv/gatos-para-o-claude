@@ -1,13 +1,23 @@
 <h1 align="center"><img src="imagens/capa.svg" width="100%" alt="Gatos no Claude: Pintinho, Ricardo e Cadu sentados sobre a caixa de mensagem"></h1>
 
-Dois mods para o Claude Code (a aba "Code" do aplicativo Claude):
+Um mod para o Claude Code (a aba "Code" do aplicativo Claude). Pintinho, Ricardo e Cadu ficam em uma faixa acima da caixa de mensagem e cuidam de tudo isto:
 
-| Mod | O que faz |
-| --- | --- |
-| `medidor-de-uso` | A faixa com Pintinho, Ricardo e Cadu, acima da caixa de mensagem. Mostra quanto da conversa está ocupado e quanto falta dos limites, acompanha as tarefas em um painel e guarda bilhetes para você continuar em outra conversa. **Miados:** o Pintinho mia quando o Claude termina ([ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/terminei.wav)) e o Ricardo quando o Claude precisa de você ([ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/preciso.wav)). |
-| `tema-midnight` | O tema de cores escuro (azul, romã e dourado). É opcional. |
-
-Pode instalar os dois ou só um.
+| Função | O que faz | Como usar |
+| --- | --- | --- |
+| **[Pintinho](#os-gatos-em-ação)** | mostra quanto da conversa está ocupado e em quanto tempo ela esfria | fica na faixa |
+| **[Ricardo](#os-gatos-em-ação)** | mostra quanto falta do limite de 5 horas e quando ele renova | fica na faixa |
+| **[Cadu](#os-gatos-em-ação)** | mostra quanto falta do limite da semana e quando ele renova | fica na faixa |
+| **[Filhotes](#os-gatos-em-ação)** | um para cada agente, com o que ele está fazendo | aparecem sozinhos |
+| **Avisos** | avisa quando faltam 10% ou menos de um limite e quando um limite apertado renova | sozinho; `/gatos teste` para testar |
+| **[Miados](#os-miados)** | o Pintinho mia quando o Claude termina ([ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/terminei.wav)) e o Ricardo quando o Claude precisa de você ([ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/preciso.wav)) | `/gatos silêncio`, `/gatos volume 40` |
+| **[Pspsps](#pspsps-o-painel-lateral)** | painel lateral com a porcentagem da tarefa, os passos e as outras conversas abertas | abre sozinho, ou `pspsps` |
+| **[Ao vivo](#pspsps-o-painel-lateral)** | mostra o código enquanto o Claude escreve e os arquivos que ele mudou | dentro do Pspsps |
+| **[Permissões](#pspsps-o-painel-lateral)** | uma patinha para cada permissão: direto, conferida ou barrada | dentro do Pspsps |
+| **[A mimir](#a-mimir-continuar-em-uma-conversa-nova)** | guarda em um bilhete onde você parou, para continuar em uma conversa nova | `a mimir` |
+| **[Pintinho na porta](#pintinho-na-porta-conversa-grande-que-esfriou)** | pergunta antes de mandar mensagem em uma conversa grande que esfriou | sozinho |
+| **[Caixa de areia](#caixa-de-areia-liberar-espaço-sem-perder-detalhes)** | tira da conversa só o que você marcar, sem resumir o resto | `areia` |
+| **[Ração](#ração-quando-o-claude-está-demorando)** | pede ao Claude para dividir a tarefa entre vários agentes | `ração`, ou o botão no Pspsps |
+| **[Ajudantes](#ajudantes-mais-simples-para-gastar-menos)** | passa as partes simples para modelos mais baratos | ligado; `/gatos ajudantes` desliga |
 
 ## Os gatos em ação
 
@@ -98,23 +108,22 @@ São gravações de gatos de verdade. Para mudar o volume: `/gatos volume 40`, d
 
 ## Como instalar
 
-**No aplicativo:** clique no **+** ao lado da caixa de mensagem, depois em Plugins > Add marketplace, cole `freitasgv/gatos-para-o-claude` e escolha o mod em Add plugin.
+**No aplicativo:** clique no **+** ao lado da caixa de mensagem, depois em Plugins > Add marketplace, cole `freitasgv/gatos-para-o-claude` e escolha `medidor-de-uso` em Add plugin.
 
 **No terminal,** dentro do Claude Code (responda `y` para adicionar o marketplace e escolha o escopo de usuário):
 
 ```
 /plugin install medidor-de-uso --marketplace freitasgv/gatos-para-o-claude
-/plugin install tema-midnight --marketplace freitasgv/gatos-para-o-claude
 ```
 
-### Copiando as pastas
+### Copiando a pasta
 
 1. Nesta página, clique em **Code > Download ZIP** e extraia o arquivo (botão direito > Extrair tudo).
 2. Abra a pasta de configuração do Claude:
    - Windows: aperte Windows+R, cole `%USERPROFILE%\.claude` e dê Enter.
    - Mac: no Finder, aperte Cmd+Shift+G, cole `~/.claude` e dê Enter.
 3. Se não houver uma pasta chamada `skills` ali dentro, crie uma.
-4. Copie as pastas `medidor-de-uso` e `tema-midnight` para dentro de `skills`. Tem que ficar assim: `.claude > skills > medidor-de-uso > hooks`.
+4. Copie a pasta `medidor-de-uso` para dentro de `skills`. Tem que ficar assim: `.claude > skills > medidor-de-uso > hooks`.
 5. Feche o Claude por completo (no Windows, também no ícone perto do relógio) e abra de novo. Os gatos aparecem na aba Code.
 
 O Ricardo e o Cadu só aparecem depois da primeira resposta do Claude.
@@ -128,7 +137,7 @@ claude plugin marketplace update gatos-para-o-claude
 claude plugin update medidor-de-uso@gatos-para-o-claude
 ```
 
-Se copiou as pastas, baixe o ZIP de novo e substitua a pasta do mod.
+Se copiou a pasta, baixe o ZIP de novo e substitua a que está em `skills`.
 
 ## Comandos
 
@@ -157,7 +166,7 @@ O aplicativo segura comandos com barra até a tarefa acabar. No meio dela, escre
 
 ## Para tirar
 
-Se copiou as pastas, apague a do mod de dentro de `skills` e reabra o Claude. Se instalou como plugin, remova em Plugins.
+Se copiou a pasta, apague a `medidor-de-uso` de dentro de `skills` e reabra o Claude. Se instalou como plugin, remova-o em Plugins.
 
 ## O que gasta tokens
 
@@ -184,5 +193,4 @@ O bilhete tira as senhas e chaves que reconhece, mas pode deixar passar alguma: 
 
 ## Créditos
 
-- Os miados são gravações da Wikimedia Commons, sob a licença CC BY-SA 3.0. Autores e mudanças estão em [CREDITOS.md](medidor-de-uso/sons/CREDITOS.md).
-- `make-colors.js` e `make-colors.d.ts`, no tema, vêm com o Claude Code (skill `plugin-authoring`) e estão aqui sem alteração.
+Os miados são gravações da Wikimedia Commons, sob a licença CC BY-SA 3.0. Autores e mudanças estão em [CREDITOS.md](medidor-de-uso/sons/CREDITOS.md).
