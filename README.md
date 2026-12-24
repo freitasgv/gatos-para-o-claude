@@ -4,7 +4,7 @@ Dois mods para o Claude Code (a aba "Code" do aplicativo Claude):
 
 | Mod | O que faz |
 | --- | --- |
-| `medidor-de-uso` | A faixa com Pintinho, Ricardo e Cadu, acima da caixa de mensagem. Mostra quanto da conversa está ocupado e quanto falta dos limites. Eles miam quando o Claude termina ou precisa de você. |
+| `medidor-de-uso` | A faixa com Pintinho, Ricardo e Cadu, acima da caixa de mensagem. Mostra quanto da conversa está ocupado e quanto falta dos limites. **Miados:** o Pintinho mia quando o Claude termina ([ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/terminei.wav)) e o Ricardo quando o Claude precisa de você ([ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/preciso.wav)). |
 | `tema-midnight` | O tema de cores escuro (azul, romã e dourado). É opcional. |
 
 Pode instalar os dois ou só um.
@@ -39,6 +39,15 @@ São os desenhos do próprio mod, com as animações. Cada gato cuida de um medi
 | trabalhando | esperando | terminou | falhou |
 | :---: | :---: | :---: | :---: |
 | <img src="imagens/filhote-trabalhando.svg" width="120" alt="Filhote digitando no computador"> | <img src="imagens/filhote-esperando.svg" width="120" alt="Filhote esperando"> | <img src="imagens/filhote-terminou.svg" width="120" alt="Filhote feliz, tarefa terminada"> | <img src="imagens/filhote-falhou.svg" width="120" alt="Filhote aflito, tarefa com erro"> |
+
+**Os miados**
+
+| Quem mia | Quando | Som |
+| --- | --- | --- |
+| Pintinho | o Claude terminou a resposta | [ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/terminei.wav) |
+| Ricardo | o Claude precisa de você, para uma pergunta ou uma permissão | [ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/preciso.wav) |
+
+São gravações de gatos de verdade. Para desligar: `/gatos silêncio`.
 
 ## Como instalar
 
