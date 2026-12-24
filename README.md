@@ -119,6 +119,17 @@ São gravações de gatos de verdade. Para mudar o volume: `/gatos volume 40`, d
 
 O Ricardo e o Cadu só aparecem depois da primeira resposta do Claude.
 
+## Como atualizar
+
+Se instalou como plugin, rode no terminal e reabra o Claude:
+
+```
+claude plugin marketplace update gatos-para-o-claude
+claude plugin update medidor-de-uso@gatos-para-o-claude
+```
+
+Se copiou as pastas, baixe o ZIP de novo e substitua a pasta do mod.
+
 ## Comandos
 
 Digite na caixa de mensagem:
