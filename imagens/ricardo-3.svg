@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" width="64" height="48" stroke-linecap="round" stroke-linejoin="round"><style>
+.olhos{animation:piscar 5s infinite;transform-box:fill-box;transform-origin:center}
+.braco{animation:tapinha 2.6s ease-in-out infinite;transform-origin:29px 31px}
+.calmo{--t:6s}.aflito{--t:4s}.bravo{--t:2.4s}
+.bate{animation:bater var(--t) ease-in-out infinite}
+.soca{animation:socar var(--t) ease-in-out infinite;transform-origin:26px 28px}
+.treme{animation:tremer var(--t) linear infinite;transform-origin:32px 46px}
+.impacto{animation:impacto var(--t) linear infinite}
+.ta1{animation:ta1 var(--t) linear infinite}
+.ta2{animation:ta2 var(--t) linear infinite}
+.abre{animation:abrir var(--t) linear infinite}
+.fecha{animation:fechar var(--t) linear infinite}
+.miau{animation:miar var(--t) ease-out infinite}
+.rabo{animation:balancar 4s ease-in-out infinite;transform-box:fill-box}
+.respira{animation:respirar 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.gota{animation:pingar 3s ease-in infinite}
+.z{animation:subir 4s ease-in-out infinite}
+.z2{animation-delay:-2s}
+.neve{animation:nevar 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.digita{animation:digitar .9s ease-in-out infinite}
+.digita2{animation-delay:-.45s}
+.brilha{animation:brilhar 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes nevar{0%,100%{transform:translateY(-1px) rotate(-12deg)}50%{transform:translateY(1.5px) rotate(18deg)}}
+@keyframes digitar{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes brilhar{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.8);opacity:.7}}
+@keyframes piscar{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes tapinha{0%,50%,100%{transform:rotate(0)}65%{transform:rotate(-7deg)}78%{transform:rotate(3deg)}88%{transform:rotate(-3deg)}}
+@keyframes bater{0%,16%,100%{transform:translateY(0)}4%,12%{transform:translateY(-3.4px) rotate(2deg)}8%{transform:translateY(0)}}
+@keyframes socar{0%,8%,18%,28%,100%{transform:rotate(0)}4%,13%,23%{transform:rotate(24deg)}}
+@keyframes tremer{0%,7%,12%,17%,22%,100%{transform:rotate(0)}8.5%,18.5%{transform:rotate(-1.4deg)}10.5%,20.5%{transform:rotate(.9deg)}}
+@keyframes impacto{0%,7%{opacity:0}8%,12%{opacity:1}14%,17%{opacity:0}18%,23%{opacity:1}30%,100%{opacity:0}}
+@keyframes ta1{0%,7%{opacity:0}8%,40%{opacity:1}48%,100%{opacity:0}}
+@keyframes ta2{0%,17%{opacity:0}18%,44%{opacity:1}52%,100%{opacity:0}}
+@keyframes abrir{0%,33%{opacity:0}34%,58%{opacity:1}59%,100%{opacity:0}}
+@keyframes fechar{0%,33%{opacity:1}34%,58%{opacity:0}59%,100%{opacity:1}}
+@keyframes miar{0%,33%{opacity:0;transform:translateY(2px)}40%,60%{opacity:1;transform:translateY(0)}72%,100%{opacity:0;transform:translateY(-2px)}}
+@keyframes balancar{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+@keyframes respirar{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
+@keyframes pingar{0%,20%{opacity:1;transform:translateY(0)}90%,100%{opacity:0;transform:translateY(4px)}}
+@keyframes subir{0%{opacity:0;transform:translateY(2px)}50%{opacity:1}100%{opacity:0;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style><g class="aflito"><g class="rabo" style="transform-origin:0% 100%"><path d="M52 43.2C58 43 59.4 38 59 33.6Q58.4 29.6 55.8 27.4" fill="none" stroke="#6E5C50" stroke-width="6.800000000000001"/><path d="M52 43.2C58 43 59.4 38 59 33.6Q58.4 29.6 55.8 27.4" fill="none" stroke="#D08A43" stroke-width="4.4"/><path d="M52 43.2C58 43 59.4 38 59 33.6Q58.4 29.6 55.8 27.4" fill="none" stroke="#A2602A" stroke-width="4.4" stroke-linecap="butt" stroke-dasharray="1.6 2.8" stroke-dashoffset="-6"/></g><path d="M24.8 24C24.6 28 23.4 30 23.6 36L30 45.3H54C54.2 36 49 29 41.4 23.6Z" fill="#D08A43"/><clipPath id="corpo"><path d="M24.8 24C24.6 28 23.4 30 23.6 36L30 45.3H54C54.2 36 49 29 41.4 23.6Z"/></clipPath><g clip-path="url(#corpo)"><path d="M26.6 22L27 37H38.6C38.6 32 37.4 28 36.6 22Z" fill="#FCFAF5"/><path d="M47 27L45.6 30.4M50.6 30.6L47.2 33.4M53.4 34.6L49.4 36.6M55 39.4L51.4 40" fill="none" stroke="#A2602A" stroke-width="1.7"/></g><path d="M24.8 24C24.6 28 23.4 30 23.6 36L30 45.3H54C54.2 36 49 29 41.4 23.6" fill="none" stroke="#6E5C50" stroke-width="1.3"/><g transform="translate(32.0 16.0) rotate(0)"><path d="M-11.9 -2L-11.8 -13.2Q-11.4 -14.8 -9.9 -13.9L-2.6 -8.6Z" fill="#D08A43" stroke="#6E5C50" stroke-width="1.3"/><path d="M-10.4 -5.4L-10.3 -11.2L-6 -8.2Z" fill="#EDB9A2"/><g transform="scale(-1 1)"><path d="M-11.9 -2L-11.8 -13.2Q-11.4 -14.8 -9.9 -13.9L-2.6 -8.6Z" fill="#D08A43" stroke="#6E5C50" stroke-width="1.3"/><path d="M-10.4 -5.4L-10.3 -11.2L-6 -8.2Z" fill="#EDB9A2"/></g><clipPath id="cabeca"><path d="M-12.8 1C-12.8 -6.4 -8 -9.6 0 -9.6S12.8 -6.4 12.8 1C12.8 7 7 9.6 0 9.6S-12.8 7 -12.8 1Z"/></clipPath><path d="M-12.8 1C-12.8 -6.4 -8 -9.6 0 -9.6S12.8 -6.4 12.8 1C12.8 7 7 9.6 0 9.6S-12.8 7 -12.8 1Z" fill="#FCFAF5"/><g clip-path="url(#cabeca)"><rect x="-14" y="-11" width="28" height="22" fill="#D08A43"/><path d="M0 -4.8C.9 -1.6 2 .4 5.4 2.6C8.8 4 9.8 7 9.4 11H-9.4C-9.8 7 -8.8 4 -5.4 2.6C-2 .4 -.9 -1.6 0 -4.8Z" fill="#FCFAF5"/><ellipse cx="-3.9" cy="4.5" rx="2.1" ry="1.3" fill="#C27A35"/><ellipse cx="3.6" cy="4.2" rx="1.3" ry="1" fill="#C27A35"/><path d="M-4.4 -9.4L-3.6 -6M0 -9.6V-6.8M4.4 -9.4L3.6 -6M-12.6 1.6L-9.8 2M12.6 1.6L9.8 2" fill="none" stroke="#A2602A" stroke-width="1.3"/></g><path d="M-3.6 9.3Q.6 10 4.8 9.1" fill="none" stroke="#FCFAF5" stroke-width="1.2"/><path d="M5.8 8.9C9.9 7.8 12.8 5.2 12.8 1C12.8 -6.4 8 -9.6 0 -9.6S-12.8 -6.4 -12.8 1C-12.8 5.6 -9.4 8.2 -4.6 9.2" fill="none" stroke="#6E5C50" stroke-width="1.3"/><path d="M-9.8 4.6L-15 3.8M-9.6 6L-14.4 7" fill="none" stroke="#6E5C50" stroke-width="0.7"/><g transform="scale(-1 1)"><path d="M-9.8 4.6L-15 3.8M-9.6 6L-14.4 7" fill="none" stroke="#6E5C50" stroke-width="0.7"/></g><g class="olhos"><circle cx="-5.2" cy="1" r="2.4" fill="#E9C26B" stroke="#2A1D18" stroke-width=".8"/><ellipse cx="-5.2" cy="1" rx="1.1" ry="1.7" fill="#2A1D18"/><path d="M-7.8 -2.1L-4.4 -3.7" fill="none" stroke="#2A1D18" stroke-width="1.2"/><g transform="scale(-1 1)"><circle cx="-5.2" cy="1" r="2.4" fill="#E9C26B" stroke="#2A1D18" stroke-width=".8"/><ellipse cx="-5.2" cy="1" rx="1.1" ry="1.7" fill="#2A1D18"/><path d="M-7.8 -2.1L-4.4 -3.7" fill="none" stroke="#2A1D18" stroke-width="1.2"/></g></g><path d="M-1.4 2.6H1.4L0 4.2Z" fill="#DE8B90" stroke="#DE8B90" stroke-width=".8"/><g class="fecha" opacity="0"><path d="M-2.3 6.9Q0 4.9 2.3 6.9" fill="none" stroke="#2A1D18" stroke-width="1.2"/></g><g class="abre"><ellipse cy="6.7" rx="2" ry="2.3" fill="#2A1D18"/><ellipse cy="8" rx="1.2" ry=".8" fill="#E48792"/></g></g><g class="treme"><ellipse cx="32" cy="35.6" rx="15.4" ry="3.2" fill="#4A1F2C" stroke="#6E5C50" stroke-width="1.1"/><path d="M22.7 36C25.5 35.2 28.3 34.8 32 34.8S38.5 35.2 41.3 36Q32 38.8 22.7 36Z" fill="#9A6A3C" stroke="#6E5C50" stroke-width=".9"/><g fill="#C99A62"></g><path d="M16.6 35.6C18 39.8 46 39.8 47.4 35.6L49.6 44.4Q49.8 46 48.2 46H15.8Q14.2 46 14.4 44.4Z" fill="#A8475F" stroke="#6E5C50" stroke-width="1.1"/><path d="M27.4 42.4Q31 39.8 34.4 42.4L37 40.8V44L34.4 42.4Q31 45 27.4 42.4Z" fill="#E7CFA3"/></g><g class="bate"><g transform="translate(0 0.6)"><path d="M43.4 29.6Q39 28 36.6 30Q35 31.4 35.4 33L42 34.6Z" fill="#D08A43"/><path d="M42 29.4Q38.4 28.4 36.4 30.2" fill="none" stroke="#6E5C50" stroke-width="1.3"/><ellipse cx="38.4" cy="32.4" rx="3.1" ry="2.5" fill="#FCFAF5"/><path d="M36.4 30.2Q34.8 31.8 35.6 33.6Q37 35.2 39.4 34.7Q41.4 34 41.4 32.2" fill="none" stroke="#6E5C50" stroke-width="1.3"/><path d="M37.2 33L37.5 34.3M38.9 32.9L39.1 34.2" fill="none" stroke="#6E5C50" stroke-width="0.8"/></g></g><g class="impacto"><path d="M44.6 30.4L46 29M45.6 32.6L47.6 32.2" fill="none" stroke="#B79A6C" stroke-width="1.1"/></g><g transform="translate(47.2 13) rotate(-4) scale(0.82)"><path class="miau" d="M0 5.4V0L2.2 3.2L4.4 0V5.4M6.8 0V5.4M8.8 5.4L10.8 0L12.8 5.4M9.5 3.7H12.1M14.9 0V3.4Q14.9 5.4 16.8 5.4T18.7 3.4V0" fill="none" stroke="#A8475F" stroke-width="1.5"/></g><path class="gota" d="M49 3q2.8 3.8 0 5.4q-2.8 -1.6 0 -5.4z" fill="#7FB4D6" stroke="#FCFAF5" stroke-width=".7"/></g></svg>
