@@ -7,7 +7,8 @@ import { arrumarResposta, colher, dataDe, ehBilhete, ehNova, escreverBilhete, no
 import { salvarDepois } from './caixa'
 import { ALTURA, LARGURA, pintinhoDormindo } from './gatos'
 import { GRANDE, inteiro, juntar, ler, lembrar, medirCalor, MINUTO_MS, situar } from './limites'
-import { QUASE_NO_FIM } from './racao'
+import { abrirPainel, painelNaTela } from './painel'
+import { lerTarefa, QUASE_NO_FIM } from './racao'
 import { liberar, marcarDesenhado, segurar, TELA_CHEGANDO_MS } from './segurar'
 import { soDaPessoa, veioDeOutra } from './texto'
 
@@ -136,7 +137,9 @@ export async function convidar($: EngineInterface, trabalhando: boolean) {
   const chave = CONVIDEI + (await $.session.id())
   if ((await $.store.get(chave)) !== undefined) return
   await $.store.set(chave, await $.clock.now())
-  await mudar($, { fase: 'convite', aviso: tokens >= PESADA ? `A conversa passou de ${Math.floor(tokens / 1000)} mil tokens.` : 'A conversa é grande e está esfriando.' })
+  const aviso = tokens >= PESADA ? `A conversa passou de ${Math.floor(tokens / 1000)} mil tokens.` : 'A conversa é grande e está esfriando.'
+  await mudar($, { fase: 'convite', aviso })
+  if (await painelNaTela($)) $.ui.toast(`Pintinho: ${aviso} Se quiser guardar onde você parou, clique em "A mimir" no Pspsps.`, { timeoutMs: 12_000 })
 }
 
 /** Por que o Claude não vai completar o bilhete; nada, quando ele pode. */
@@ -230,7 +233,10 @@ export async function pedirMimir($: EngineInterface, trabalhando: boolean): Prom
   const motivo = await porQueNao($)
   if (motivo === null) {
     await mudar($, { fase: 'perguntar', aviso: 'Completar com um resumo do Claude gasta uma resposta curta. O básico é grátis.' })
-    return 'Escolha na faixa dos gatos: com o resumo do Claude (gasta uma resposta curta) ou só o básico, grátis.'
+    // A pergunta fica no painel; se ele não couber na tela, ela aparece na faixa.
+    await abrirPainel($).catch(nada)
+
+    return `Escolha ${(await painelNaTela($)) ? 'no Pspsps' : 'na faixa dos gatos'}: com o resumo do Claude (gasta uma resposta curta) ou só o básico, grátis.`
   }
 
   return (await guardarGratis($, motivo)) ? `Guardado, sem gastar nada (${motivo}). ${COMO_ACORDAR}` : FALHOU
@@ -302,17 +308,52 @@ function completarDepois($: EngineInterface) {
   $.clock.after(1, () => void guardarCompleto($).catch(() => mudar($, { fase: 'falhou', aviso: FALHOU }).catch(nada)))
 }
 
-/** O botão da faixa só aparece quando já há conversa para guardar e nada do bilhete está na tela. */
-export async function podeMimir($: EngineInterface) {
-  const { fase, oferta, acordar } = await read($, mimir)
-
-  return fase === 'nada' && oferta === null && acordar === null
+/** O que o Pintinho diz sobre o bilhete desta conversa, e os botões para responder. */
+function falar($: EngineInterface, Button: any, { fase, aviso, conversa }: Mimir): { titulo: string; miudo: string; botoes: any } {
+  const pedir = async () => {
+    const texto = await pedirMimir($, (await lerTarefa($)).desde !== null)
+    // Sem nada para guardar, o cartão não muda: o recado vai por um aviso.
+    if ((await read($, mimir)).fase === 'nada') $.ui.toast(`Pintinho: ${texto}`, { timeoutMs: 8000 })
+  }
+  const ver = <Button key="mimir-ver" label="Ver bilhetes" onPress={() => abrirBilhetes($)} />
+  const deixar = <Button key="mimir-deixar" label="Agora não" onPress={() => mudar($, { fase: 'nada' })} />
+  switch (fase) {
+    case 'nada':
+      return { titulo: 'Guarda em um bilhete onde você parou, para continuar em uma conversa nova e mais leve.', miudo: '', botoes: [<Button key="a-mimir" label="A mimir" onPress={pedir} />, ver] }
+    case 'convite':
+      return { titulo: 'Guardo em um bilhete onde você parou?', miudo: `${aviso} Uma conversa nova começa mais leve.`, botoes: [<Button key="mimir-guardar" label="A mimir" variant="primary" onPress={pedir} />, deixar] }
+    case 'perguntar':
+      return {
+        titulo: 'Como guardo?',
+        miudo: aviso,
+        botoes: [
+          <Button key="mimir-completo" label="Com resumo do Claude" variant="primary" onPress={() => completarDepois($)} />,
+          <Button key="mimir-basico" label="Só o básico" onPress={() => guardarGratis($, null)} />,
+          deixar,
+        ],
+      }
+    case 'guardado':
+      return { titulo: '', miudo: aviso, botoes: [ver, <Button key="mimir-apagar" label="Apagar" onPress={() => apagar($, conversa)} />, <Button key="mimir-ok" label="Ok" onPress={() => mudar($, { fase: 'nada' })} />] }
+    case 'falhou':
+      return { titulo: '', miudo: aviso, botoes: [<Button key="mimir-de-novo" label="Tentar de novo" onPress={pedir} />, deixar] }
+    default:
+      return { titulo: '', miudo: aviso, botoes: null }
+  }
 }
 
-/** A linha do bilhete na faixa: a oferta, o convite, a pergunta ou o que aconteceu. */
+/** O cartão do "A mimir" no Pspsps. */
+export async function cartaoMimir($: EngineInterface, Button: any) {
+  const estado = await read($, mimir)
+  const { titulo, miudo, botoes } = falar($, Button, estado)
+
+  return { nome: 'A mimir', texto: [titulo, miudo].filter(parte => parte !== '').join(' '), chama: estado.fase !== 'nada', botoes }
+}
+
+/** O bilhete na faixa: só a oferta, que segura a primeira mensagem. O resto fica no Pspsps e vem para cá se ele não estiver na tela. */
 export async function desenharMimir($: EngineInterface, e: RenderInput<'AbovePrompt'>) {
-  const { fase, aviso, oferta, segurando, acordar: acordado, conversa } = await read($, mimir)
-  if (fase === 'nada' && oferta === null && acordado === null) return null
+  const estado = await read($, mimir)
+  const { fase, oferta, segurando, acordar: acordado } = estado
+  if (oferta === null && acordado === null && (fase === 'nada' || (await painelNaTela($)))) return null
   const { Box, Button, Text } = $.ui.resolve(e)
   const Svg = e.surface === 'terminal' ? null : $.ui.resolve(e).Svg
   const linha = (titulo: string, miudo: string, botoes: any) => (
@@ -325,7 +366,6 @@ export async function desenharMimir($: EngineInterface, e: RenderInput<'AbovePro
       <Box gap={1} flexWrap="wrap">{botoes}</Box>
     </Box>
   )
-  const ver = <Button key="mimir-ver" label="Ver" onPress={() => abrirBilhetes($)} />
 
   if (acordado !== null) {
     return linha('Bilhete acordado.', 'Vai junto da sua próxima mensagem.', <Button key="mimir-desfazer" label="Deixar dormindo" onPress={() => mudar($, { acordar: null })} />)
@@ -340,25 +380,12 @@ export async function desenharMimir($: EngineInterface, e: RenderInput<'AbovePro
     return linha(`Pintinho guardou onde você parou em “${oferta.titulo}”.`, `${dataDe(oferta.quando)}. Acordar gasta uns 350 tokens, ${quando}`, [
       <Button key="mimir-acordar" label="Acordar" variant="primary" onPress={() => acordar($, oferta.id)} />,
       <Button key="mimir-dormindo" label="Deixar dormindo" onPress={() => deixarDormindo($, oferta.id)} />,
-      ver,
+      <Button key="mimir-ver" label="Ver" onPress={() => abrirBilhetes($)} />,
     ])
   }
-  const deixar = <Button key="mimir-deixar" label="Agora não" onPress={() => mudar($, { fase: 'nada' })} />
-  if (fase === 'convite') {
-    return linha('Pintinho: guardo em um bilhete onde você parou?', `${aviso} Uma conversa nova começa mais leve.`, [
-      <Button key="mimir-guardar" label="A mimir" variant="primary" onPress={() => pedirMimir($, e.props.isWorking)} />,
-      deixar,
-    ])
-  }
-  if (fase === 'perguntar') {
-    return linha('A mimir: como guardo?', aviso, [
-      <Button key="mimir-completo" label="Com resumo do Claude" variant="primary" onPress={() => completarDepois($)} />,
-      <Button key="mimir-basico" label="Só o básico" onPress={() => guardarGratis($, null)} />,
-      deixar,
-    ])
-  }
+  const { titulo, miudo, botoes } = falar($, Button, estado)
 
-  return linha('A mimir', aviso, fase === 'guardado' ? [ver, <Button key="mimir-apagar" label="Apagar" onPress={() => apagar($, conversa)} />, <Button key="mimir-ok" label="Ok" onPress={() => mudar($, { fase: 'nada' })} />] : fase === 'falhou' ? [<Button key="mimir-de-novo" label="Tentar de novo" onPress={() => pedirMimir($, e.props.isWorking)} />, deixar] : null)
+  return linha(titulo === '' ? 'A mimir' : `Pintinho: ${titulo.charAt(0).toLowerCase()}${titulo.slice(1)}`, miudo, botoes)
 }
 
 /** O painel: ler, acordar e apagar cada bilhete. */
@@ -371,7 +398,7 @@ export async function desenharBilhetes($: EngineInterface, e: RenderInput<'Pane'
     <Box flexDirection="column" gap={2}>
       <Box gap={2} alignItems="center">
         {Svg === null ? null : <Svg source={pintinhoDormindo} alt="Pintinho dormindo" width={96} height={(96 * ALTURA) / LARGURA} />}
-        <Text size="footnote" dimColor>{guardados.length === 0 ? 'Nenhum bilhete guardado. Clique em "A mimir" na faixa ou escreva: a mimir' : 'Ficam aqui os 10 últimos, por até 30 dias. Só entram na conversa se você acordar um.'}</Text>
+        <Text size="footnote" dimColor>{guardados.length === 0 ? 'Nenhum bilhete guardado. Clique em "A mimir" no Pspsps ou escreva: a mimir' : 'Ficam aqui os 10 últimos, por até 30 dias. Só entram na conversa se você acordar um.'}</Text>
       </Box>
       {guardados.map(bilhete => (
         <Box flexDirection="column" gap={1}>

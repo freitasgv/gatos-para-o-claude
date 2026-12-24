@@ -11,11 +11,11 @@ import { GUARDADOS, inteiro, juntar, lembrar, ler, medirCalor, MINUTO_MS, NOMES,
 import { limpar, SENHA, varrer, escolher, lerAreia, vaiSair } from './areia'
 import { abrirAreia, contarTokens, desenharAreia, PAINEL_AREIA } from './areia-painel'
 import { pedeMimir } from './bilhete'
-import { abrirBilhetes, bilheteEntregue, comecarMimir, convidar, desenharBilhetes, desenharMimir, levarBilhete, mensagemNova, oferecerNaPrimeira, PAINEL_MIMIR, pedirMimir, podeMimir, terminarEspera } from './mimir'
+import { abrirBilhetes, bilheteEntregue, comecarMimir, convidar, desenharBilhetes, desenharMimir, levarBilhete, mensagemNova, oferecerNaPrimeira, PAINEL_MIMIR, pedirMimir, terminarEspera } from './mimir'
 import { abrirPainel, abrirParaATarefa, abrirSozinho, chamaOsGatos, estaFechado, marcarFechado, PAINEL, pedeAreia } from './painel'
 import { anotarCache, baterNaPorta, desenharPorta, esquecerTamanho, lembrarCache, limparAnotacoes } from './porta'
 import { chegouNaPorta, rodou, saiuDaPorta, zerarPorteiro } from './porteiro'
-import { chamarVizinhas, comecarProgresso, ferramentaComecou, ferramentaTerminou, mudarEstado, publicar } from './progresso'
+import { apagarResumos, comecarProgresso, ferramentaComecou, ferramentaTerminou, mudarEstado } from './progresso'
 import { desenharPspsps } from './pspsps'
 import { comecarTarefa, darRacao, lerTarefa, pedeRacao, racaoEscrita, terminarTarefa, contarMinutos } from './racao'
 import { esperarClique } from './segurar'
@@ -50,7 +50,7 @@ let esperaResposta = false
 // Qual miado dar quando a conversa ficar livre; nenhum se a pessoa interrompeu.
 let fimDaResposta: 'terminei' | 'preciso' | null = null
 
-// Enquanto trabalha, a conversa dá notícia às outras.
+// Há uma resposta em andamento nesta conversa.
 let ocupada = false
 
 let relogio: { cancel: () => void } | undefined
@@ -70,8 +70,6 @@ async function conferir($: EngineInterface) {
   await olharAgentes($).catch(nada)
   await contarMinutos($).catch(nada)
   await convidar($, ocupada).catch(nada)
-  if (ocupada) await publicar($).catch(nada)
-  await chamarVizinhas($).catch(nada)
 }
 
 export const register: Register = on => {
@@ -103,6 +101,7 @@ export const register: Register = on => {
     await $.command.register({ name: 'racao', description: 'Dá ração: libera mais agentes para acelerar a tarefa, gastando mais rápido', argumentHint: '[tarefa]', immediate: true }).catch(nada)
     await $.command.register({ name: 'mimir', description: 'Guarda em um bilhete onde você parou, para uma conversa nova; ou: ver', argumentHint: '[ver]', immediate: true }).catch(nada)
     await limparAnotacoes($).catch(nada)
+    await apagarResumos($).catch(nada)
     await comecarMimir($).catch(nada)
     await olharAgentes($).catch(nada)
     // Sem esperar: onde nada desenha painéis, a conversa começa do mesmo jeito.
@@ -293,7 +292,6 @@ export const register: Register = on => {
     const escrito = soDaPessoa(e.text)
     // Chamar um painel não precisa de resposta do Claude.
     if (chamaOsGatos(escrito)) {
-      await chamarVizinhas($).catch(nada)
       await abrirPainel($).catch(nada)
 
       return { drop: 'Os gatos vieram! O painel Pspsps está na lateral.' }
@@ -338,7 +336,6 @@ export const register: Register = on => {
   })
 
   on('command.run', { command: 'pspsps' }, async $ => {
-    await chamarVizinhas($).catch(nada)
     await abrirPainel($)
 
     return {}
@@ -434,7 +431,7 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'Pane', requestId: PAINEL_MIMIR }, ($, e) => desenharBilhetes($, e))
 
-  on('ui.render', { component: 'Pane', requestId: PAINEL }, async ($, e) => desenharPspsps($, e, (await read($, uso))?.limites ?? []))
+  on('ui.render', { component: 'Pane', requestId: PAINEL }, async ($, e) => desenharPspsps($, e, await read($, uso)))
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const atual = await read($, uso)
@@ -462,10 +459,7 @@ export const register: Register = on => {
     const calor = atual?.calor ?? null
     const esfriou = calor !== null && calor.restam === 0 && !e.props.isWorking
     const comendo = (await lerTarefa($)).porcoes > 0
-    const cheia = atual?.conversa ?? 0
-    const horaDaAreia = cheia >= 70 || (esfriou && cheia >= 25)
     const fechado = await estaFechado($)
-    const mimir = atual !== null && (atual.calor !== null || (atual.conversa ?? 0) > 0) && porta === null && (await podeMimir($))
 
     if (atual !== null && atual.conversa !== null) {
       const usado = inteiro(atual.conversa)
@@ -528,8 +522,6 @@ export const register: Register = on => {
             )
           })}
           {fechado ? <Button key="abrir-pspsps" label="Pspsps" onPress={() => abrirPainel($)} /> : null}
-          {horaDaAreia ? <Button key="abrir-areia" label="Caixa de areia" onPress={() => abrirAreia($)} /> : null}
-          {mimir ? <Button key="a-mimir" label="A mimir" onPress={async () => void (await pedirMimir($, e.props.isWorking))} /> : null}
         </Box>
         {porta}
         {bilhete}

@@ -10,12 +10,12 @@ Um mod para o Claude Code (a aba "Code" do aplicativo Claude). Pintinho, Ricardo
 | **[Filhotes](#os-gatos-em-ação)** | um para cada agente, com o que ele está fazendo | aparecem sozinhos |
 | **Avisos** | avisa quando faltam 10% ou menos de um limite e quando um limite apertado renova | sozinho; `/gatos teste` para testar |
 | **[Miados](#os-miados)** | o Pintinho mia quando o Claude termina ([ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/terminei.wav)) e o Ricardo quando o Claude precisa de você ([ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/preciso.wav)) | `/gatos silêncio`, `/gatos volume 40` |
-| **[Pspsps](#pspsps-o-painel-lateral)** | painel lateral com a porcentagem da tarefa, os passos e as outras conversas abertas | abre sozinho, ou `pspsps` |
+| **[Pspsps](#pspsps-o-painel-lateral)** | painel lateral com a porcentagem da tarefa, os passos e um cartão para cada função | abre sozinho, ou `pspsps` |
 | **[Ao vivo](#pspsps-o-painel-lateral)** | mostra o código enquanto o Claude escreve e os arquivos que ele mudou | dentro do Pspsps |
 | **[Permissões](#pspsps-o-painel-lateral)** | uma patinha para cada permissão: direto, conferida ou barrada | dentro do Pspsps |
-| **[A mimir](#a-mimir-continuar-em-uma-conversa-nova)** | guarda em um bilhete onde você parou, para continuar em uma conversa nova | `a mimir` |
+| **[A mimir](#a-mimir-continuar-em-uma-conversa-nova)** | guarda em um bilhete onde você parou, para continuar em uma conversa nova | `a mimir`, ou o botão no Pspsps |
 | **[Pintinho na porta](#pintinho-na-porta-conversa-grande-que-esfriou)** | pergunta antes de mandar mensagem em uma conversa grande que esfriou | sozinho |
-| **[Caixa de areia](#caixa-de-areia-liberar-espaço-sem-perder-detalhes)** | tira da conversa só o que você marcar, sem resumir o resto | `areia` |
+| **[Caixa de areia](#caixa-de-areia-liberar-espaço-sem-perder-detalhes)** | tira da conversa só o que você marcar, sem resumir o resto | `areia`, ou o botão no Pspsps |
 | **[Ração](#ração-quando-o-claude-está-demorando)** | pede ao Claude para dividir a tarefa entre vários agentes | `ração`, ou o botão no Pspsps |
 | **[Ajudantes](#ajudantes-mais-simples-para-gastar-menos)** | passa as partes simples para modelos mais baratos | ligado; `/gatos ajudantes` desliga |
 
@@ -56,7 +56,9 @@ São os desenhos do próprio mod, com as animações. Cada gato cuida de um medi
 
 <img src="imagens/pspsps-andando.svg" width="380" alt="Pintinho andando até o pote de ração, com a barra em 60%"> <img src="imagens/pspsps-chegou.svg" width="380" alt="Pintinho sentado, feliz, ao lado do pote: tarefa terminada">
 
-O Pintinho anda até o pote conforme a tarefa avança. O painel mostra a porcentagem, os passos, o que o Claude está fazendo agora, os agentes, as permissões (uma patinha para cada) e as suas outras conversas abertas, começando pelas que esperam por você.
+O Pintinho anda até o pote conforme a tarefa avança. O painel mostra a porcentagem, os passos, o que o Claude está fazendo agora, os agentes e as permissões (uma patinha para cada).
+
+No fim do painel, cada função dos gatos tem um cartão com desenho, explicação e botões: "A mimir", caixa de areia, ração, miados e avisos.
 
 Enquanto o Claude escreve um arquivo ou um comando, as últimas linhas aparecem ao vivo. Embaixo fica a lista de arquivos da tarefa, e o botão "Ver" mostra a última mudança em verde e vermelho. Arquivos mudados por um comando não entram na lista.
 
@@ -68,7 +70,7 @@ Ele abre sozinho em toda conversa. Se você fechar, ele volta no seu próximo pe
 
 Conversa longa gasta mais a cada mensagem. O "A mimir" guarda em um bilhete curto onde você parou, e uma conversa nova começa dali sem reler a antiga.
 
-- **Guardar:** clique em "A mimir" na faixa ou escreva só `a mimir` e envie.
+- **Guardar:** clique em "A mimir" no Pspsps ou escreva só `a mimir` e envie.
 - **Acordar:** abra uma conversa nova e mande a primeira mensagem. O Pintinho pergunta se quer levar o bilhete junto. Sem resposta em 1 minuto, a mensagem segue sem ele, e o bilhete continua guardado.
 
 O básico é grátis: último pedido, passos, arquivos mexidos e a pasta. Com a conversa ainda quentinha, dá para pedir também um resumo do Claude, que gasta uma resposta curta. Acordar gasta uns 350 tokens.
@@ -89,7 +91,7 @@ O `/compact` resume tudo. A caixa de areia tira só as saídas de ferramentas qu
 
 <img src="imagens/racao.svg" width="150" alt="Ricardo feliz, com ração caindo no pote">
 
-A ração pede ao Claude para dividir o trabalho entre vários agentes ao mesmo tempo. Termina mais rápido quando dá para dividir, mas gasta mais tokens. No meio de uma tarefa, escreva só `ração` e envie, ou clique em "Dar ração", que aparece no Pspsps depois de 2 minutos. Cada porção libera mais agentes: até 3, depois 6, depois 10.
+A ração pede ao Claude para dividir o trabalho entre vários agentes ao mesmo tempo. Termina mais rápido quando dá para dividir, mas gasta mais tokens. No meio de uma tarefa, escreva só `ração` e envie, ou clique em "Dar ração" no Pspsps. Cada porção libera mais agentes: até 3, depois 6, depois 10.
 
 ### Ajudantes mais simples: para gastar menos
 
@@ -185,7 +187,6 @@ Fica guardado só no seu computador:
 | O quê | Por quanto tempo |
 | --- | --- |
 | **Bilhetes do "A mimir":** último pedido, passos, pasta, arquivos mexidos e o resumo, se você pediu | os 10 últimos, por até 30 dias; dá para ler e apagar em "Ver" |
-| **Resumo de cada conversa para o Pspsps:** nome da pasta, primeira linha do pedido, passos e ação do momento | sai da lista depois de 12 horas |
 | **Caixa de areia:** o texto das saídas que você tirou, sem filtro, em arquivos junto do histórico da conversa | o mod não apaga |
 | **Medidores e preferências:** porcentagens e horários dos limites, tamanho da conversa e quando ela esfria, avisos já dados, volume, silêncio e ajudantes | até 60 dias as anotações de cada conversa; o resto, até mudar |
 

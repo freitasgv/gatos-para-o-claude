@@ -1,8 +1,8 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, RenderInput } from 'claude-code'
+import type { EngineInterface } from 'claude-code'
 
 import type { LimiteNaFaixa, Tarefa } from '../types'
-import { ALTURA_FILHOTE, LARGURA_FILHOTE, sacoDeRacao } from './gatos'
+import { ALTURA, ALTURA_FILHOTE, GATOS, LARGURA, LARGURA_FILHOTE, sacoDeRacao } from './gatos'
 import { inteiro, MINUTO_MS } from './limites'
 
 // Quantos agentes cada porção libera, no máximo, para a mesma tarefa.
@@ -107,22 +107,24 @@ export async function racaoEscrita($: EngineInterface, limites: readonly LimiteN
   return conteudo
 }
 
-/** A linha da ração, no Pspsps: aparece quando a tarefa demora ou quando já há ração servida. */
-export async function desenharRacao($: EngineInterface, e: RenderInput<'Pane'>, limites: readonly LimiteNaFaixa[]) {
+/** O cartão da ração no Pspsps: o saco à espera e, depois de servida, o Ricardo comendo. */
+export async function cartaoRacao($: EngineInterface, Button: any, limites: readonly LimiteNaFaixa[]) {
   const { desde, porcoes, minutos } = await read($, tarefa)
-  if (porcoes === 0 && (desde === null || minutos < DEMORA_MIN)) return null
-
-  const { Box, Button, Text } = $.ui.resolve(e)
-  const Svg = e.surface === 'terminal' ? null : $.ui.resolve(e).Svg
   const liberados = PORCOES[porcoes - 1]
-  // Sem ração, basta o botão: há quanto tempo a tarefa anda, o painel já diz logo acima.
-  const texto = liberados === undefined ? null : desde === null ? `Ração guardada: até ${liberados} agentes na próxima tarefa` : `Ração servida: até ${liberados} agentes`
+  const demorando = desde !== null && minutos >= DEMORA_MIN
+  const texto =
+    liberados !== undefined
+      ? desde === null
+        ? `Ração guardada: até ${liberados} agentes na próxima tarefa.`
+        : `Ração servida: até ${liberados} agentes.`
+      : `${demorando ? `A tarefa já tem ${minutos} min. ` : ''}Chama mais agentes para a tarefa acabar antes, mas gasta mais.`
 
-  return (
-    <Box gap={1} alignItems="center" flexWrap="wrap">
-      {Svg === null ? null : <Svg source={sacoDeRacao} alt="saco de ração" width={36} height={(36 * ALTURA_FILHOTE) / LARGURA_FILHOTE} />}
-      {texto === null ? null : <Text size="footnote">{texto}</Text>}
-      {porcoes >= PORCOES.length ? null : (
+  return {
+    nome: 'Ração',
+    texto,
+    chama: demorando || porcoes > 0,
+    botoes:
+      porcoes >= PORCOES.length ? null : (
         <Button
           key="dar-racao"
           label={porcoes === 0 ? 'Dar ração' : 'Dar mais ração'}
@@ -130,7 +132,9 @@ export async function desenharRacao($: EngineInterface, e: RenderInput<'Pane'>, 
             $.ui.toast(`Ricardo: ${await darRacao($, limites, 'botao')}`, { timeoutMs: 10_000 })
           }}
         />
-      )}
-    </Box>
-  )
+      ),
+    ...(porcoes === 0
+      ? { desenho: sacoDeRacao, alt: 'saco de ração', tamanho: [LARGURA_FILHOTE, ALTURA_FILHOTE] as const }
+      : { desenho: GATOS.ricardo.desenhar(0, true), alt: 'Ricardo comendo ração', tamanho: [LARGURA, ALTURA] as const }),
+  }
 }

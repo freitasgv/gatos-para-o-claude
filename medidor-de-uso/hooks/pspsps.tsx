@@ -1,28 +1,21 @@
 import type { EngineInterface, RenderInput } from 'claude-code'
 
-import type { Agente, Andamento, Arquivo, Escrita, EstadoDaConversa, LimiteNaFaixa, Passo, Vizinha } from '../types'
+import type { Agente, Andamento, Arquivo, Escrita, EstadoDaConversa, Passo, Uso } from '../types'
 import { CENAS, duracao, emAtividade, lerAgentes, situacao } from './agentes'
 import { abrirArquivo, lerAoVivo } from './aovivo'
-import { abrirAreia } from './areia-painel'
-import { testarAviso } from './avisos'
 import { nomeDe, porPasta } from './codigo'
+import { desenharFuncoes } from './funcoes'
 import { ALTURA_FILHOTE, ALTURA_TRILHA, filhote, LARGURA_FILHOTE, LARGURA_TRILHA, trilha } from './gatos'
-import type { Cena, Passeio } from './gatos'
+import type { Passeio } from './gatos'
 import { contarPassos, porcento } from './passos'
 import { desenharPortaria } from './portaria'
-import { chamarVizinhas, lerProgresso, lerVizinhas, SEM_NOTICIAS_MS } from './progresso'
-import { desenharRacao } from './racao'
-import { estaMudo, lerVolume, mudarVolume, ouvirMiados, silenciar } from './sons'
+import { lerProgresso } from './progresso'
 
 const PASSEIOS: Record<EstadoDaConversa, Passeio> = { trabalhando: 'andando', esperando: 'esperando', terminou: 'chegou' }
-const CENAS_DE_VIZINHA: Record<EstadoDaConversa, Cena> = { trabalhando: 'trabalhando', esperando: 'esperando', terminou: 'terminou' }
-const ORDEM: Record<EstadoDaConversa, number> = { esperando: 0, trabalhando: 1, terminou: 2 }
 const MARCAS: Record<Passo['estado'], string> = { feito: '✓', agora: '▸', depois: '○' }
 const TAMANHO = { width: LARGURA_FILHOTE, height: ALTURA_FILHOTE }
 
 const quantos = (conta: { feitos: number; total: number }) => (conta.total === 0 ? 'sem lista de passos' : `${porcento(conta)}% · ${conta.feitos} de ${conta.total} passos`)
-// Cada conversa fica sempre com o mesmo filhote.
-const pelagemDe = (id: string) => [...id].reduce((soma, letra) => soma + letra.charCodeAt(0), 0)
 
 const contarLinhas = (n: number) => (n === 1 ? '1 linha' : `${n} linhas`)
 const fraseDaEscrita = ({ tipo, caminho, descricao, linhas }: Escrita) =>
@@ -33,22 +26,12 @@ const fraseDaEscrita = ({ tipo, caminho, descricao, linhas }: Escrita) =>
 const resumoDoArquivo = ({ novo, mais, menos, lido }: Arquivo) =>
   [...(novo ? ['novo'] : []), ...(mais > 0 ? [`+${mais}`] : []), ...(menos > 0 ? [`−${menos}`] : []), ...(lido && mais + menos === 0 && !novo ? ['só leu'] : [])].join(' ')
 
-const situacaoDaVizinha = (v: Vizinha, agora: number) => {
-  if (v.estado === 'terminou') return `terminou há ${duracao(agora - v.mudouEm)}`
-  if (v.estado === 'esperando') return `esperando você há ${duracao(agora - v.mudouEm)}`
-
-  return agora - v.visto > SEM_NOTICIAS_MS ? `sem notícias há ${duracao(agora - v.visto)}` : quantos(v)
-}
-
-/** Pspsps: chama todos os gatos e mostra em que pé está cada tarefa. */
-export async function desenharPspsps($: EngineInterface, e: RenderInput<'Pane'>, limites: readonly LimiteNaFaixa[]) {
+/** Pspsps: em que pé está a tarefa e o que cada gato sabe fazer. */
+export async function desenharPspsps($: EngineInterface, e: RenderInput<'Pane'>, uso: Uso | null) {
   const { estado, mudouEm, lacos } = await lerProgresso($)
   const { lista } = await lerAgentes($)
-  const outras = [...(await lerVizinhas($))].sort((a, b) => ORDEM[a.estado] - ORDEM[b.estado] || b.mudouEm - a.mudouEm)
   const { escritas, arquivos, aberto } = await lerAoVivo($)
   const raiz = await $.session.root().catch(() => '')
-  const mudo = await estaMudo($)
-  const volume = await lerVolume($)
   const agora = await $.clock.now()
   const { Box, Button, Code, Text } = $.ui.resolve(e)
   const Svg = e.surface === 'terminal' ? null : $.ui.resolve(e).Svg
@@ -106,7 +89,7 @@ export async function desenharPspsps($: EngineInterface, e: RenderInput<'Pane'>,
   }
 
   const portaria = await desenharPortaria($, e)
-  const racao = await desenharRacao($, e, limites)
+  const funcoes = await desenharFuncoes($, e, uso)
 
   const cartaoDoAgente = (agente: Agente) => {
     const laco = lacos[agente.id]
@@ -136,19 +119,6 @@ export async function desenharPspsps($: EngineInterface, e: RenderInput<'Pane'>,
       </Box>
     )
   }
-
-  const cartaoDaVizinha = (v: Vizinha) => (
-    <Box gap={1} alignItems="center">
-      {Svg === null ? null : <Svg source={filhote(pelagemDe(v.id), CENAS_DE_VIZINHA[v.estado])} alt={v.estado} {...TAMANHO} />}
-      <Box flexDirection="column" flexShrink={1}>
-        <Text bold>{v.lugar}</Text>
-        {v.titulo === '' ? null : <Text size="footnote">{v.titulo}</Text>}
-        <Text size="footnote" color={v.estado === 'esperando' ? 'warning' : undefined} dimColor={v.estado !== 'esperando'}>
-          {`${situacaoDaVizinha(v, agora)}${v.estado === 'trabalhando' && agora - v.visto <= SEM_NOTICIAS_MS ? ` · ${v.agora}` : ''}`}
-        </Text>
-      </Box>
-    </Box>
-  )
 
   const emUso = new Set(Object.values(escritas).map(({ caminho }) => caminho))
   const linhaDoArquivo = (arquivo: Arquivo) => {
@@ -194,37 +164,12 @@ export async function desenharPspsps($: EngineInterface, e: RenderInput<'Pane'>,
       <Box flexDirection="column" gap={1}>
         <Text dimColor>Nesta conversa</Text>
         {principal === undefined ? <Text>Nenhuma tarefa ainda. Quando você pedir algo, o Pintinho começa a andar.</Text> : tarefa(principal, escritas[''])}
-        {racao}
       </Box>
       {secao('Arquivos desta tarefa', porPasta(arquivos, raiz), pastaDeArquivos)}
       {secao('Agentes trabalhando', lista.filter(emAtividade), cartaoDoAgente)}
       {secao('Agentes que já encerraram', lista.filter(agente => !emAtividade(agente)).reverse(), cartaoDoAgente)}
       {portaria}
-      {secao('Outras conversas', outras, cartaoDaVizinha)}
-      <Box gap={1} flexWrap="wrap">
-        <Button key="chamar" label="Atualizar" onPress={() => chamarVizinhas($)} />
-        <Button key="areia" label="Caixa de areia" onPress={() => abrirAreia($)} />
-        <Button key="testar-avisos" label="Testar avisos" onPress={() => testarAviso($)} />
-        <Button key="ouvir-miados" label="Ouvir miados" onPress={() => ouvirMiados($)} />
-        <Button
-          key="silenciar"
-          label={mudo ? 'Voltar a miar' : 'Silenciar miados'}
-          onPress={async () => {
-            await silenciar($, !mudo)
-            $.ui.invalidate('ui.render')
-          }}
-        />
-      </Box>
-      <Box gap={1} alignItems="center">
-        <Text size="footnote">{`Volume dos miados: ${volume}`}</Text>
-        <Button key="volume-menos" label="−" onPress={() => somarVolume($, -10)} />
-        <Button key="volume-mais" label="+" onPress={() => somarVolume($, 10)} />
-      </Box>
+      {funcoes}
     </Box>
   )
-}
-
-async function somarVolume($: EngineInterface, quanto: number) {
-  await mudarVolume($, (await lerVolume($)) + quanto)
-  $.ui.invalidate('ui.render')
 }

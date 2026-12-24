@@ -21,6 +21,11 @@ export async function abrirParaATarefa($: EngineInterface) {
   if (!abertos.some(({ id }) => id === PAINEL)) await abrirPainel($)
 }
 
+/** Dá para responder pelo painel: ele está aberto e alguma tela o desenha. */
+export async function painelNaTela($: EngineInterface) {
+  return (await $.ui.panes().catch(() => [])).some(({ id, isPlaced }) => id === PAINEL && isPlaced)
+}
+
 export async function marcarFechado($: EngineInterface) {
   await update($, fechado, () => true)
 }

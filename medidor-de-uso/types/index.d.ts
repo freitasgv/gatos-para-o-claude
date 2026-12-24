@@ -29,9 +29,6 @@ export type Andamento = { titulo: string; passos: Passo[]; agora: string; desde:
 export type EstadoDaConversa = 'trabalhando' | 'esperando' | 'terminou'
 /** `lacos['']` é a conversa; os outros são os agentes, pelo id. */
 export type Progresso = { estado: EstadoDaConversa; mudouEm: number; lacos: Record<string, Andamento> }
-/** O resumo que cada conversa deixa no arquivo dividido, para as outras verem. */
-export type Vizinha = { id: string; lugar: string; titulo: string; feitos: number; total: number; agora: string; estado: EstadoDaConversa; mudouEm: number; visto: number }
-
 /** Uma saída de ferramenta que pode ir para a caixa de areia. `motivo` nulo: só sai se a pessoa marcar. */
 export type Bloco = { id: string; frase: string; tokens: number; motivo: string | null; turno: number; pedido: string }
 export type Areia = { blocos: Bloco[]; escolhas: Record<string, boolean>; protegidos: number; limpeza: { quantos: number; tokens: number } | null }
@@ -84,6 +81,6 @@ declare module 'claude-code' {
     espera: Espera
   }
   interface PluginState {
-    'medidor-de-uso': { uso: Shaped<Uso | null>; agentes: Shaped<Agentes>; tarefa: Shaped<Tarefa>; progresso: Shaped<Progresso>; vizinhas: Shaped<Vizinha[]>; areia: Shaped<Areia>; painelFechado: Shaped<boolean>; aoVivo: Shaped<AoVivo>; porta: Shaped<Porta>; mimir: Shaped<Mimir>; porteiro: Shaped<Porteiro> }
+    'medidor-de-uso': { uso: Shaped<Uso | null>; agentes: Shaped<Agentes>; tarefa: Shaped<Tarefa>; progresso: Shaped<Progresso>; areia: Shaped<Areia>; painelFechado: Shaped<boolean>; aoVivo: Shaped<AoVivo>; porta: Shaped<Porta>; mimir: Shaped<Mimir>; porteiro: Shaped<Porteiro> }
   }
 }
