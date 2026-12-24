@@ -9,6 +9,8 @@ export const NOMES: Record<string, string> = {
 }
 const DIAS = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.']
 export const MINUTO_MS = 60 * 1000
+// Tamanho absoluto: com a janela de 1 milhão, a porcentagem ainda parece pequena quando a releitura já pesa.
+export const GRANDE = 180_000
 const DIA_MS = 24 * 60 * MINUTO_MS
 
 export const inteiro = (n: number) => Math.min(100, Math.max(0, Math.round(n)))

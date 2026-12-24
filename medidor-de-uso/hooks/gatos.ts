@@ -28,10 +28,18 @@ const ESTILO = `<style>
 .z{animation:subir 4s ease-in-out infinite}
 .z2{animation-delay:-2s}
 .neve{animation:nevar 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.joga{animation:jogar 1.1s linear infinite}
+.joga2{animation-delay:-.55s}
+.cai{animation:cair 1.3s linear infinite}
+.cai2{animation-delay:-.45s}
+.cai3{animation-delay:-.9s}
 .digita{animation:digitar .9s ease-in-out infinite}
 .digita2{animation-delay:-.45s}
 .brilha{animation:brilhar 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes nevar{0%,100%{transform:translateY(-1px) rotate(-12deg)}50%{transform:translateY(1.5px) rotate(18deg)}}
+@keyframes quicar{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes jogar{0%{transform:translate(0,0);opacity:0}12%{opacity:1}35%{transform:translate(-6px,-8px)}60%{transform:translate(-11px,-8.6px);opacity:1}88%{transform:translate(-16px,-1px);opacity:1}100%{transform:translate(-17px,2px);opacity:0}}
+@keyframes cair{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(27px);opacity:0}}
 @keyframes digitar{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @keyframes brilhar{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.8);opacity:.7}}
 @keyframes piscar{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
@@ -260,6 +268,14 @@ const pintinho = (usado: number, esfriou = false) => {
   )
 }
 
+/** O Pintinho cochilando, para o bilhete: a pose de quando ele se cansa, sem o novelo. */
+export const pintinhoDormindo = svg(
+  rabo('M14 42.2C8 42 4 38 4.2 33Q4.4 30.6 5.6 29.6', LARANJA, '#F1D3AC', '100% 100%', '', 4.6) +
+    corpoDoPintinho(95, 3) +
+    cabeca(PINTINHO, 23, 25, -9, 'fechados', 'calma', '', CABECA_ABERTA) +
+    zzz(41, 14),
+)
+
 // Limite de 5 h: a ração no pote do Ricardo é o que falta do limite. Muito antes de acabar, ele já bate no pote e mia.
 const PELO = '#D08A43'
 const LISTRA_LARANJA = '#A2602A'
@@ -268,8 +284,13 @@ const letras = (d: string, x: number, y: number, giro: number, escala: number, c
 const TA = 'M0 0H4.2M2.1 0V5.4M4.8 5.4L6.9 0L9 5.4M5.6 3.7H8.2M6.9 -2L8 -3.2M11 0V3.2M11 5.3V5.4'
 const MIAU = 'M0 5.4V0L2.2 3.2L4.4 0V5.4M6.8 0V5.4M8.8 5.4L10.8 0L12.8 5.4M9.5 3.7H12.1M14.9 0V3.4Q14.9 5.4 16.8 5.4T18.7 3.4V0'
 
-const ricardo = (usado: number) => {
-  const etapa = fase(usado, PIDAO)
+// Enquanto a ração cai, ele esquece de pedir. O pote continua dizendo a verdade sobre o limite.
+const CHUVA = ([['cai', 13.4], ['cai cai2', 50.4], ['cai cai3', 15.8], ['cai cai2', 11.4], ['cai', 48.2]] as const)
+  .map(([classe, x], i) => `<g class="${classe}"><circle cx="${x}" cy="${3 + (i % 3) * 3}" r="1.5" fill="#C99A62" stroke="${LINHA}" stroke-width=".7"/></g>`)
+  .join('')
+
+const ricardo = (usado: number, comendo = false) => {
+  const etapa = comendo ? 0 : fase(usado, PIDAO)
   const resta = 1 - nivel(usado)
   const altura = 9.4 * resta ** 1.3
   const pico = 36 - altura
@@ -300,8 +321,8 @@ const ricardo = (usado: number) => {
         32,
         16,
         0,
-        escolher<Olhos>(usado, ['felizes', 'abertos', 'aflitos', 'ofendidos'], PIDAO),
-        escolher<Boca | readonly [Boca, Boca]>(usado, ['lingua', ['sorriso', 'miado'], ['triste', 'miado'], ['reta', 'grito']], PIDAO),
+        (['felizes', 'abertos', 'aflitos', 'ofendidos'] as const)[etapa],
+        (['lingua', ['sorriso', 'miado'], ['triste', 'miado'], ['reta', 'grito']] as const satisfies readonly (Boca | readonly [Boca, Boca])[])[etapa],
         etapa === 3 ? traco('M-.9 -.7V.5M.9 -.7V.5', TINTA, 0.8) : '',
         CABECA_ABERTA,
       ) +
@@ -318,6 +339,7 @@ const ricardo = (usado: number) => {
           : '') +
       (etapa === 0 ? '' : letras(MIAU, 47.2, etapa === 1 ? 11 : 13, etapa === 3 ? -8 : -4, 0.82, 'miau')) +
       (etapa === 2 ? suor(49, 3) : '') +
+      (comendo ? CHUVA : '') +
       '</g>',
   )
 }
@@ -418,7 +440,7 @@ const cadu = (usado: number) => {
   )
 }
 
-type Gato = { nome: string; limiares: Limiares; humores: readonly [string, string, string, string]; desenhar: (usado: number, esfriou?: boolean) => string }
+type Gato = { nome: string; limiares: Limiares; humores: readonly [string, string, string, string]; desenhar: (usado: number, especial?: boolean) => string }
 
 export const GATOS = {
   pintinho: { nome: 'Pintinho', limiares: PADRAO, humores: ['brincando', 'entretido', 'enroscado no fio', 'exausto'], desenhar: pintinho },
@@ -487,5 +509,200 @@ export const filhote = (pelagem: number, cena: Cena) => {
       (cena === 'falhou' ? suor(41, 4) : cena === 'esperando' ? `<g fill="${OURO}"><circle cx="39.6" cy="8" r="1.1"/><circle cx="42.8" cy="8" r="1.1"/><circle cx="46" cy="8" r="1.1"/></g>` : ''),
     LARGURA_FILHOTE,
     ALTURA_FILHOTE,
+  )
+}
+
+/** O saco de ração do botão. */
+export const sacoDeRacao = svg(
+  `<path d="M13 9L11 5.6H37L35 9Z" fill="#C9B48F" stroke="${LINHA}" stroke-width="1.3"/>` +
+    `<path d="M13 9H35L37.6 35.4Q37.8 37.6 35.6 37.6H12.4Q10.2 37.6 10.4 35.4Z" fill="${ROMA}" stroke="${LINHA}" stroke-width="1.3"/>` +
+    `<path d="M12.2 17.4H35.8L36.8 28.4H11.2Z" fill="${BRANCO}"/><path d="M17 23Q21.6 18.6 26.4 23L30.4 20.4V25.6L26.4 23Q21.6 27.4 17 23Z" fill="${OURO}"/><circle cx="20" cy="22.4" r=".7" fill="${TINTA}"/>`,
+  LARGURA_FILHOTE,
+  ALTURA_FILHOTE,
+)
+
+// Um traço que se dobra: o mesmo caminho em várias posições, para o corpo se mexer sem virar peças soltas.
+const dobrar = (nome: string, quadros: readonly string[], segundos: number) =>
+  `.${nome}{animation:${nome} ${segundos}s linear infinite}@keyframes ${nome}{${[...quadros, quadros[0] ?? ''].map((d, i) => `${n1((i * 100) / quadros.length)}%{d:path("${d}")}`).join('')}}`
+const vestir = (d: string, classe: string, cor: string) => `<path class="${classe}" d="${d}" fill="${cor}" stroke="${LINHA}" stroke-width="1.3"/>`
+
+// O Pintinho andando. A cabeça fica em (0, 17) e o chão em 46; ele olha para nós e caminha para a direita.
+const CHAO = 46
+const PASSOS_DO_CICLO = 8
+const CICLO_S = 1
+// Onde está a patinha em cada momento do passo: apoiada, ela fica para trás; no ar, volta para a frente.
+const pisada = (meio: number, momento: number) => {
+  const giro = 2 * Math.PI * momento
+
+  return { x: meio + 5 * Math.cos(giro), y: CHAO - 3.6 * Math.max(0, -Math.sin(giro)) }
+}
+type Pisada = ReturnType<typeof pisada>
+// Peito do pé, dedos, sola e calcanhar, sempre no mesmo sentido.
+const patinhaEmTraco = ({ x, y }: Pisada) =>
+  `${n1(x + 2.4)} ${n1(y - 4.4)}C${n1(x + 4.9)} ${n1(y - 3.4)} ${n1(x + 5)} ${n1(y)} ${n1(x + 2)} ${n1(y)}H${n1(x - 1.2)}C${n1(x - 3.9)} ${n1(y)} ${n1(x - 3.7)} ${n1(y - 2.8)} ${n1(x - 2.5)} ${n1(y - 4.4)}`
+const dedinhos = ({ x, y }: Pisada) => `M${n1(x + 1.2)} ${n1(y - 2)}V${n1(y - 0.8)}M${n1(x + 2.9)} ${n1(y - 2.1)}V${n1(y - 0.9)}`
+
+// Do queixo às costas em um traço só: peito, perna da frente, barriga, perna de trás e lombo.
+const corpoAndando = (frente: Pisada, tras: Pisada) =>
+  `M5.6 25.6C7.8 28.6 7.6 32.4 5.4 35C4 36.8 ${n1(frente.x + 2.8)} ${n1(frente.y - 8)} ${patinhaEmTraco(frente)}` +
+  `C${n1(frente.x - 2)} ${n1(frente.y - 7.4)} -5.4 38.6 -5.6 35.6C-10 37.8 -16.4 37.8 -20.4 35.4` +
+  `C-19.4 38.4 ${n1(tras.x + 2.8)} ${n1(tras.y - 7.6)} ${patinhaEmTraco(tras)}` +
+  `C${n1(tras.x - 3.4)} ${n1(tras.y - 7.6)} -33.6 38 -33.8 32.4C-34 26.4 -29.6 22.6 -23.4 22.4C-17.6 22.2 -13.4 23.4 -8 22.4`
+const pernaDeLa = (ombro: number, pe: Pisada) =>
+  `M${n1(ombro + 3)} 31C${n1(ombro + 3)} 35 ${n1(pe.x + 2.6)} ${n1(pe.y - 8)} ${patinhaEmTraco(pe)}C${n1(pe.x - 2.4)} ${n1(pe.y - 8)} ${n1(ombro - 2.6)} 35 ${n1(ombro - 2.6)} 31`
+
+const andar = () => {
+  const momentos = Array.from({ length: PASSOS_DO_CICLO }, (_, i) => i / PASSOS_DO_CICLO)
+  const perto = momentos.map(m => [pisada(-0.4, m), pisada(-27.4, m + 0.25)] as const)
+  const longe = momentos.map(m => [pisada(2.4, m + 0.5), pisada(-24, m + 0.75)] as const)
+
+  return {
+    corpo: perto.map(([frente, tras]) => corpoAndando(frente, tras)),
+    dedos: perto.map(([frente, tras]) => dedinhos(frente) + dedinhos(tras)),
+    frenteDeLa: longe.map(([frente]) => pernaDeLa(1.6, frente)),
+    trasDeLa: longe.map(([, tras]) => pernaDeLa(-24, tras)),
+  }
+}
+const ANDAR = andar()
+const ESTILO_DE_ANDAR = `<style>${dobrar('anda-corpo', ANDAR.corpo, CICLO_S)}${dobrar('anda-dedos', ANDAR.dedos, CICLO_S)}${dobrar('anda-frente', ANDAR.frenteDeLa, CICLO_S)}${dobrar('anda-tras', ANDAR.trasDeLa, CICLO_S)}.anda-cabeca{animation:quicar ${CICLO_S / 2}s ease-in-out infinite}</style>`
+
+const pintinhoAndando = () => {
+  // Parado (sem animação, por escolha da pessoa), fica no meio de um passo.
+  const [corpo = '', dedos = '', frenteDeLa = '', trasDeLa = ''] = [ANDAR.corpo[1], ANDAR.dedos[1], ANDAR.frenteDeLa[1], ANDAR.trasDeLa[1]]
+
+  return (
+    ESTILO_DE_ANDAR +
+    vestir(trasDeLa, 'anda-tras', '#F1EADF') +
+    vestir(frenteDeLa, 'anda-frente', '#F1EADF') +
+    rabo('M-31 29.6C-38.6 29.4 -42.4 24 -41 17.6Q-40.2 14.8 -37.6 14.2', LARANJA, '#F1D3AC', '100% 100%', '', 4.6) +
+    vestir(corpo, 'anda-corpo', BRANCO) +
+    recorte('lombo', `${corpo}Z`, `<ellipse cx="-28.4" cy="25.4" rx="6.6" ry="5" fill="${LARANJA}"/><ellipse cx="-14.6" cy="22.6" rx="4.4" ry="2.8" fill="${LARANJA}"/>`) +
+    // O contorno por cima da mancha, e a curva da coxa como no Cadu deitado.
+    `<path class="anda-corpo" d="${corpo}" fill="none" stroke="${LINHA}" stroke-width="1.3"/>` +
+    linha('M-25.4 29.4C-21.8 30.4 -20 33 -20.8 36.4') +
+    `<path class="anda-dedos" d="${dedos}" fill="none" stroke="${LINHA}" stroke-width=".8"/>` +
+    `<g class="anda-cabeca">${cabeca(PINTINHO, 0, 17, 0, 'abertos', 'sorriso', '', CABECA_ABERTA)}</g>`
+  )
+}
+
+// Sentado, com os dois braços descendo do peito: a pose que já é dele, sem o fio do novelo.
+const pintinhoSentado = (olhos: Olhos, boca: Boca) => {
+  const corpo = 'M16.4 27C15.6 31 12 33.6 12 39.4V45H32.6C34.2 39 32.8 32 29.4 27'
+
+  return (
+    rabo('M14 42.2C8 42 4 38 4.2 33Q4.4 30.6 5.6 29.6', LARANJA, '#F1D3AC', '100% 100%', '', 4.6) +
+    `<path d="${corpo}Z" fill="${BRANCO}"/>${recorte('corpo', `${corpo}Z`, `<ellipse cx="13" cy="37.4" rx="4.4" ry="4.4" fill="${LARANJA}"/>`)}${linha(corpo)}` +
+    cheio('M12.4 43.6Q12 45.5 14 45.5H17V42.6Q14 41.8 12.4 43.6') +
+    cheio('M32.4 43.2Q33 45.5 31 45.5H28.4V42.6Q31 42 32.4 43.2') +
+    cheio('M14.8 36.6Q15.4 40 17 42.6Q15.8 46.5 19 46.5Q22 46.5 21.4 42.6Q20.8 40 20.8 36.6') +
+    cheio('M24.4 36.6Q24.4 40 23.9 42.6Q23.2 46.5 26.2 46.5Q29.4 46.5 28.3 42.6Q29.8 40 30.2 36.6') +
+    dedos(18.3, 19.9, 25.4, 27) +
+    cabeca(PINTINHO, 23, 18, 0, olhos, boca, '', CABECA_ABERTA)
+  )
+}
+
+const POTE_CHEIO =
+  `<ellipse cx="32" cy="35.6" rx="15.4" ry="3.2" fill="#4A1F2C" stroke="${LINHA}" stroke-width="1.1"/>` +
+  `<path d="M19 36C22 30.6 26.4 27.2 32 27.2S42 30.6 45 36Q32 38.8 19 36Z" fill="#9A6A3C" stroke="${LINHA}" stroke-width=".9"/><g fill="#C99A62"><circle cx="32" cy="29.6" r="1.2"/><circle cx="28" cy="31.6" r="1.2"/><circle cx="36" cy="31.4" r="1.2"/><circle cx="31.6" cy="33.4" r="1.2"/><circle cx="25.4" cy="34.4" r="1.2"/><circle cx="38.8" cy="34.4" r="1.2"/></g>` +
+  `<path d="M16.6 35.6C18 39.8 46 39.8 47.4 35.6L49.6 44.4Q49.8 46 48.2 46H15.8Q14.2 46 14.4 44.4Z" fill="${ROMA}" stroke="${LINHA}" stroke-width="1.1"/>` +
+  `<path d="M27.4 42.4Q31 39.8 34.4 42.4L37 40.8V44L34.4 42.4Q31 45 27.4 42.4Z" fill="#E7CFA3"/>`
+
+// O caminho até o pote: o Pintinho anda conforme a tarefa avança, senta para esperar e senta feliz quando chega.
+export const LARGURA_TRILHA = 240
+export const ALTURA_TRILHA = 54
+export type Passeio = 'andando' | 'esperando' | 'chegou'
+
+export const trilha = (porcento: number | null, passeio: Passeio) => {
+  const [inicio, fim] = [48, 184]
+  const x = passeio === 'chegou' ? fim + 3 : inicio + ((fim - inicio) * (porcento ?? 0)) / 100
+  const chao = (ate: number, cor: string, opacidade = 1) => `<path d="M5 49.4H${n1(ate)}" stroke="${cor}" stroke-width="5" stroke-opacity="${opacidade}"/>`
+
+  return svg(
+    chao(LARGURA_TRILHA - 5, '#9A8F87', 0.35) +
+      (porcento === null && passeio !== 'chegou' ? '' : chao(passeio === 'chegou' ? LARGURA_TRILHA - 5 : x + 4, ROMA)) +
+      `<g transform="translate(192.4 9.6) scale(.8)">${POTE_CHEIO}</g>` +
+      (passeio === 'andando'
+        ? `<g transform="translate(${n1(x)} .9)">${pintinhoAndando()}</g>`
+        : `<g transform="translate(${n1(x - 23)} .4)">${passeio === 'chegou' ? pintinhoSentado('felizes', 'lingua') : pintinhoSentado('abertos', 'calma')}</g>`),
+    LARGURA_TRILHA,
+    ALTURA_TRILHA,
+  )
+}
+
+export const LARGURA_CAIXA = 108
+export const ALTURA_CAIXA = 80
+const GRAO = '#E3CFA3'
+const GRAO_ESCURO = '#CDB483'
+
+// O braço que cava: nasce no ombro, dobra e termina na patinha branca, sem emenda.
+const bracoCavando = (px: number, py: number) =>
+  `M20.8 28.4C19 31.6 ${n1(px + 0.4)} ${n1(py - 8.6)} ${n1(px - 2.8)} ${n1(py - 2.4)}C${n1(px - 4.8)} ${n1(py + 1.8)} ${n1(px + 1.2)} ${n1(py + 3.8)} ${n1(px + 3.2)} ${n1(py + 0.4)}C${n1(px + 6)} ${n1(py - 4.2)} 26.4 38.8 27.6 33.8`
+const punho = (px: number, py: number) => `M${n1(px - 8)} ${n1(py - 4.6)}L${n1(px + 8)} ${n1(py - 1.4)}V${n1(py + 8)}H${n1(px - 8)}Z`
+const listraDoBraco = (px: number, py: number) => `M${n1((px - 3 + 17) / 2)} ${n1((py + 26) / 2)}L${n1((px + 5 + 24) / 2)} ${n1((py + 32) / 2)}`
+const dedosCavando = (px: number, py: number) => `M${n1(px - 1.4)} ${n1(py - 0.2)}L${n1(px - 1.9)} ${n1(py + 1.2)}M${n1(px + 0.5)} ${n1(py + 0.4)}L${n1(px + 0.2)} ${n1(py + 1.8)}`
+// Estica, puxa a areia e levanta a pata para recomeçar.
+const CAVADAS = [[11.6, 40], [12.4, 42.6], [15.6, 43.6], [18.8, 43], [19, 40], [16.4, 37.4], [13.4, 37.6]] as const
+const cavada = (como: (px: number, py: number) => string) => CAVADAS.map(([px, py]) => como(px, py))
+const ESTILO_DE_CAVAR = `<style>${dobrar('cava-braco', cavada(bracoCavando), 1.1)}${dobrar('cava-punho', cavada(punho), 1.1)}${dobrar('cava-listra', cavada(listraDoBraco), 1.1)}${dobrar('cava-dedos', cavada(dedosCavando), 1.1)}</style>`
+
+// O Cadu sentado de sempre, com um dos braços livre para cavar.
+const caduNaAreia = (cavando: boolean) => {
+  const lado = 'M20.6 23.6C20.2 28 21 33 22.4 37L23.6 40.8'
+  const costas = 'M38 23.6C39 27.6 43.8 28.6 44 36C44 38.6 43.6 40.2 42.4 41.8'
+  const corpo = `${lado}L35 41.8H42.4C43.6 40.2 44 38.6 44 36C43.8 28.6 39 27.6 38 23.6Z`
+  const patinha = (d: string, ...xs: number[]) => `<path d="${d}Z" fill="${BRANCO}"/>${traco(d, LINHA, 1.3)}${traco(xs.map(x => `M${x} 42.1V43.3`).join(''), LINHA, 0.8)}`
+  const [px, py] = CAVADAS[1]
+  const braco = bracoCavando(px, py)
+
+  return (
+    rabo('M42 40C52 42 57 36 53 28', CINZA, LISTRA, '0% 100%', ponta('M54.2 31.5Q54 29.6 53 28')) +
+    `<path d="M20.4 30.8C18.6 33.4 18.4 37 20 40.6H24V32Z" fill="${CINZA}"/>${traco('M20.4 30.8C18.6 33.4 18.4 37 20 40.6', LINHA, 1.3)}` +
+    patinha('M23.6 40.2Q19.6 39.8 19.5 41.8Q19.6 43.3 21.4 43.3H24', 21.2) +
+    `<path d="${corpo}" fill="${CINZA}"/>` +
+    recorte(
+      'corpo',
+      corpo,
+      `<path d="M22.2 22C21.8 29.4 25 32 27.4 34.2L28.7 42.4H29.4L30.8 34.2C33 32 36.4 29.4 35.9 22Z" fill="${BRANCO}"/>${traco(`${cavando ? '' : 'M22.4 36.7H25.4'}M32.7 36.7H35.6M38.7 27.4L37.9 29.2M41.4 30.2L39.3 31.8M43.2 33.4L40.4 34.6`, LISTRA, 1.4)}`,
+    ) +
+    traco(`${lado}${costas}M27.4 34.2L28.6 41M30.8 34.2L29.6 41M36.7 33.4C36.5 36 35.8 38.4 35 40.6M38.3 32.8Q37 33.6 36.7 35.4`, LINHA, 1.3) +
+    patinha('M34.8 41.6Q35.2 39.8 37.4 39.8Q40.4 39.9 41.2 42Q40.4 43.4 38 43.4H35', 36.2, 37.8) +
+    (cavando ? '' : patinha('M24.4 40.2Q23 41.2 23.1 42.4Q23.4 44.3 26 44.3Q28.8 44.3 28.8 42Q28.8 40.8 28 40', 25, 26.7)) +
+    patinha('M30.2 40Q29.4 40.8 29.4 42Q29.4 44.3 32.2 44.3Q35 44.3 35.1 42.4Q35.1 41.2 34 40.2', 31.4, 33.1) +
+    (cavando
+      ? `<path class="cava-braco" d="${braco}" fill="${CINZA}"/><clipPath id="braco"><path class="cava-braco" d="${braco}"/></clipPath><g clip-path="url(#braco)"><path class="cava-punho" d="${punho(px, py)}" fill="${BRANCO}"/><path class="cava-listra" d="${listraDoBraco(px, py)}" fill="none" stroke="${LISTRA}" stroke-width="1.4"/></g>` +
+        `<path class="cava-braco" d="${braco}" fill="none" stroke="${LINHA}" stroke-width="1.3"/><path class="cava-dedos" d="${dedosCavando(px, py)}" fill="none" stroke="${LINHA}" stroke-width=".8"/>`
+      : '') +
+    cabeca(CADU, 29, 16, cavando ? -5 : 0, cavando ? 'baixos' : 'felizes', cavando ? 'calma' : 'sorriso', '', CABECA_ABERTA)
+  )
+}
+
+// A papelada da conversa, enfiada na areia.
+const papel = (x: number, y: number, giro: number) =>
+  `<g transform="translate(${x} ${y}) rotate(${giro})"><path d="M-5.4 -13H3L6.4 -9.6V6H-5.4Z" fill="${BRANCO}" stroke="${LINHA}" stroke-width="1.1"/><path d="M3 -13V-9.6H6.4" fill="none" stroke="${LINHA}" stroke-width=".9"/><path d="M-2.8 -8.4H1M-2.8 -5.4H3.8M-2.8 -2.4H3.8M-2.8 .6H2.4" stroke="#B9AA9C" stroke-width="1" fill="none"/></g>`
+const monte = (d: string) => `<path d="${d}" fill="${GRAO}" stroke="${LINHA}" stroke-width="1.1"/>`
+const graozinhos = (...pontos: (readonly [number, number])[]) => `<g fill="${GRAO_ESCURO}">${pontos.map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".7"/>`).join('')}</g>`
+
+/** O Cadu na caixa de areia: enterrando a papelada quando há o que tirar, satisfeito quando já limpou. */
+export const caixaDeAreia = (cavando: boolean) => {
+  const boca = 'M19 45H89Q91.4 45 92.6 47L98.6 57.4H9.4L15.4 47Q16.6 45 19 45Z'
+
+  return svg(
+    (cavando ? ESTILO_DE_CAVAR : '') +
+      `<path d="${boca}" fill="#7E3247" stroke="${LINHA}" stroke-width="1.3"/>` +
+      recorte('areia', boca, `<path d="M8 50.6Q22 47.4 38 49T70 48.6T100 50.4V60H8Z" fill="${GRAO}"/>${cavando ? '' : traco('M14 53.6Q30 51.4 42 53.2M70 52.6Q82 51 94 53.4M12 56.4Q24 54.4 36 56M74 55.6Q86 54 97 56.2', GRAO_ESCURO, 0.9)}`) +
+      (cavando ? papel(83, 49, 14) + papel(74, 50.4, -9) : '') +
+      `<g transform="translate(25 9.4)">${caduNaAreia(cavando)}</g>` +
+      (cavando
+        ? monte('M62 57.4C64 51.6 70 49.4 76 50.4C82 48.4 91 50.4 95 57.4') +
+          papel(23, 53.4, -20) +
+          monte('M12 57.4C13.4 52.6 19 50.8 24.4 51.8C30 51 35.4 53.4 36.6 57.4') +
+          graozinhos([70, 54], [79, 53.4], [86, 55.2], [20, 55], [28, 54.4]) +
+          `<g fill="${GRAO}" stroke="${LINHA}" stroke-width=".6"><g class="joga"><circle cx="37" cy="47" r="1.3"/><circle cx="34" cy="49.4" r=".9"/></g><g class="joga joga2"><circle cx="35.4" cy="49" r="1.1"/><circle cx="38.6" cy="49.6" r=".9"/></g></g>`
+        : graozinhos([24, 52.4], [88, 51.6], [80, 57], [18, 57.4]) +
+          `<g class="brilha"><path d="M89 22L90.3 25.2L93.6 26.4L90.3 27.6L89 30.8L87.7 27.6L84.4 26.4L87.7 25.2Z" fill="${OURO}"/></g><g class="brilha"><path d="M20 27L20.9 29.2L23.2 30L20.9 30.8L20 33L19.1 30.8L16.8 30L19.1 29.2Z" fill="${OURO}"/></g>`) +
+      `<path d="M7.4 57H100.6Q102.4 57 102 58.8L98.6 73.6Q98 76 95.6 76H12.4Q10 76 9.4 73.6L6 58.8Q5.6 57 7.4 57Z" fill="${ROMA}" stroke="${LINHA}" stroke-width="1.3"/>${traco('M10.4 60.4H97.6', '#C46A80', 1)}` +
+      `<g fill="#E7CFA3" transform="translate(54 69)"><ellipse rx="2.7" ry="2.1" cy=".8"/><circle cx="-3.4" cy="-2" r="1.1"/><circle cx="-1.2" cy="-3.4" r="1.1"/><circle cx="1.2" cy="-3.4" r="1.1"/><circle cx="3.4" cy="-2" r="1.1"/></g>`,
+    LARGURA_CAIXA,
+    ALTURA_CAIXA,
   )
 }

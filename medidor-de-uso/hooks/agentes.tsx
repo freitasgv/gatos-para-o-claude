@@ -2,13 +2,11 @@ import { atom, read, update } from 'claude-code'
 import type { AgentInfo, EngineInterface, RenderInput } from 'claude-code'
 
 import type { Agente, Agentes, EstadoDoAgente } from '../types'
-import { testarAviso } from './avisos'
 import { ALTURA_FILHOTE, filhote, LARGURA_FILHOTE, QUANTAS_PELAGENS } from './gatos'
 import type { Cena } from './gatos'
 import { MINUTO_MS } from './limites'
-import { estaMudo, ouvirMiados, silenciar } from './sons'
+import { abrirPainel } from './painel'
 
-export const PAINEL = 'filhotes'
 const RONDA_MS = 5000
 const RECENTE_MS = 2 * MINUTO_MS
 const MAIS_ANTIGOS = 12
@@ -24,9 +22,9 @@ const ESTADOS: Record<AgentInfo['status'], EstadoDoAgente> = {
   failed: 'falhou',
   killed: 'interrompido',
 }
-const CENAS: Record<EstadoDoAgente, Cena> = { trabalhando: 'trabalhando', esperando: 'esperando', terminou: 'terminou', falhou: 'falhou', interrompido: 'falhou' }
+export const CENAS: Record<EstadoDoAgente, Cena> = { trabalhando: 'trabalhando', esperando: 'esperando', terminou: 'terminou', falhou: 'falhou', interrompido: 'falhou' }
 
-const emAtividade = ({ estado }: Agente) => estado === 'trabalhando' || estado === 'esperando'
+export const emAtividade = ({ estado }: Agente) => estado === 'trabalhando' || estado === 'esperando'
 const recente = ({ acabou }: Agente, agora: number) => acabou !== null && agora - acabou < RECENTE_MS
 
 const acompanhar = (infos: readonly AgentInfo[], antes: readonly Agente[], agora: number): Agente[] => {
@@ -62,6 +60,10 @@ const acompanhar = (infos: readonly AgentInfo[], antes: readonly Agente[], agora
 
 let ronda: { cancel: () => void } | undefined
 
+export async function lerAgentes($: EngineInterface) {
+  return read($, agentes)
+}
+
 /** Olha a lista de agentes do app e, enquanto houver algum trabalhando, volta a olhar de tempos em tempos. */
 export async function olharAgentes($: EngineInterface, acabouDeChegar = false) {
   const infos = await $.agent.list()
@@ -83,7 +85,7 @@ export async function olharAgentes($: EngineInterface, acabouDeChegar = false) {
   }
 }
 
-const duracao = (ms: number) => {
+export const duracao = (ms: number) => {
   const segundos = Math.max(0, Math.round(ms / 1000))
   if (segundos < 60) return `${segundos} s`
   const minutos = Math.floor(segundos / 60)
@@ -102,7 +104,7 @@ const FRASES: Record<EstadoDoAgente, (tempo: string) => string> = {
   interrompido: tempo => (tempo === '' ? 'foi interrompido' : `foi interrompido depois de ${tempo}`),
 }
 
-const situacao = (agente: Agente, agora: number) => {
+export const situacao = (agente: Agente, agora: number) => {
   const tempo = emAtividade(agente) ? duracao(agora - agente.comecou) : agente.acabou === null ? '' : duracao(agente.acabou - agente.comecou)
 
   return [
@@ -116,16 +118,6 @@ const resumo = (trabalhando: number, prontos: number) =>
     ...(trabalhando > 0 ? [`${trabalhando} ${trabalhando === 1 ? 'agente trabalhando' : 'agentes trabalhando'}`] : []),
     ...(prontos > 0 ? [trabalhando > 0 ? `${prontos} já ${prontos === 1 ? 'terminou' : 'terminaram'}` : `${prontos} ${prontos === 1 ? 'agente terminou' : 'agentes terminaram'}`] : []),
   ].join(' · ')
-
-// O silêncio fica no arquivo dividido entre conversas, que não redesenha nada sozinho.
-async function redesenhar($: EngineInterface) {
-  const vistoEm = await $.clock.now()
-  await update($, agentes, atual => ({ ...atual, vistoEm }))
-}
-
-export function abrirPainel($: EngineInterface) {
-  return $.ui.open({ id: PAINEL, title: 'Filhotes' })
-}
 
 /** A fileira de filhotes embaixo dos gatos; nada quando não há agente por perto. */
 export async function desenharFileira($: EngineInterface, e: RenderInput<'AbovePrompt'>) {
@@ -146,60 +138,7 @@ export async function desenharFileira($: EngineInterface, e: RenderInput<'AboveP
             <Svg source={filhote(pelagem, CENAS[estado])} alt={`${tarefa}: ${estado}`} width={36} height={(36 * ALTURA_FILHOTE) / LARGURA_FILHOTE} />
           ))}
       <Text size="footnote">{resumo(ativos, porPerto.length - ativos)}</Text>
-      <Button key="ver-filhotes" label="Ver painel" onPress={() => abrirPainel($)} />
-    </Box>
-  )
-}
-
-export async function desenharPainel($: EngineInterface, e: RenderInput<'Pane'>) {
-  const { lista } = await read($, agentes)
-  const agora = await $.clock.now()
-  const mudo = await estaMudo($)
-  const { Box, Button, Text } = $.ui.resolve(e)
-  const Svg = e.surface === 'terminal' ? null : $.ui.resolve(e).Svg
-
-  const cartao = (agente: Agente) => (
-    <Box gap={1} alignItems="center">
-      {Svg === null ? null : <Svg source={filhote(agente.pelagem, CENAS[agente.estado])} alt={agente.estado} width={LARGURA_FILHOTE * 1.25} height={ALTURA_FILHOTE * 1.25} />}
-      <Box flexDirection="column" flexShrink={1}>
-        <Text bold>{agente.tarefa}</Text>
-        {emAtividade(agente) && agente.fazendo !== '' ? <Text size="footnote">{agente.fazendo}</Text> : null}
-        <Text size="footnote" dimColor>
-          {situacao(agente, agora)}
-        </Text>
-      </Box>
-    </Box>
-  )
-  const secao = (titulo: string, grupo: readonly Agente[]) =>
-    grupo.length === 0 ? null : (
-      <Box flexDirection="column" gap={1}>
-        <Text dimColor>{`${titulo} (${grupo.length})`}</Text>
-        {grupo.map(cartao)}
-      </Box>
-    )
-
-  return (
-    <Box flexDirection="column" gap={2}>
-      {lista.length === 0 ? (
-        <Box gap={1} alignItems="center">
-          {Svg === null ? null : <Svg source={filhote(3, 'esperando')} alt="filhote esperando" width={LARGURA_FILHOTE * 1.25} height={ALTURA_FILHOTE * 1.25} />}
-          <Text dimColor>Nenhum agente por aqui. Quando o Claude chamar um, o filhote dele aparece.</Text>
-        </Box>
-      ) : null}
-      {secao('Trabalhando', lista.filter(emAtividade))}
-      {secao('Encerrados', lista.filter(agente => !emAtividade(agente)).reverse())}
-      <Box gap={1} flexWrap="wrap">
-        <Button key="testar-avisos" label="Testar avisos" onPress={() => testarAviso($)} />
-        <Button key="ouvir-miados" label="Ouvir miados" onPress={() => ouvirMiados($)} />
-        <Button
-          key="silenciar"
-          label={mudo ? 'Voltar a miar' : 'Silenciar miados'}
-          onPress={async () => {
-            await silenciar($, !mudo)
-            await redesenhar($)
-          }}
-        />
-      </Box>
+      <Button key="ver-filhotes" label="Pspsps" onPress={() => abrirPainel($)} />
     </Box>
   )
 }

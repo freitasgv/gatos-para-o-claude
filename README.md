@@ -4,7 +4,7 @@ Dois mods para o Claude Code (a aba "Code" do aplicativo Claude):
 
 | Mod | O que faz |
 | --- | --- |
-| `medidor-de-uso` | A faixa com Pintinho, Ricardo e Cadu, acima da caixa de mensagem. Mostra quanto da conversa está ocupado e quanto falta dos limites. **Miados:** o Pintinho mia quando o Claude termina ([ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/terminei.wav)) e o Ricardo quando o Claude precisa de você ([ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/preciso.wav)). |
+| `medidor-de-uso` | A faixa com Pintinho, Ricardo e Cadu, acima da caixa de mensagem. Mostra quanto da conversa está ocupado e quanto falta dos limites, acompanha as tarefas em um painel e guarda bilhetes para você continuar em outra conversa. **Miados:** o Pintinho mia quando o Claude termina ([ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/terminei.wav)) e o Ricardo quando o Claude precisa de você ([ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/preciso.wav)). |
 | `tema-midnight` | O tema de cores escuro (azul, romã e dourado). É opcional. |
 
 Pode instalar os dois ou só um.
@@ -40,14 +40,61 @@ São os desenhos do próprio mod, com as animações. Cada gato cuida de um medi
 | :---: | :---: | :---: | :---: |
 | <img src="imagens/filhote-trabalhando.svg" width="120" alt="Filhote digitando no computador"> | <img src="imagens/filhote-esperando.svg" width="120" alt="Filhote esperando"> | <img src="imagens/filhote-terminou.svg" width="120" alt="Filhote feliz, tarefa terminada"> | <img src="imagens/filhote-falhou.svg" width="120" alt="Filhote aflito, tarefa com erro"> |
 
-**Os miados**
+## O que mais eles fazem
+
+### Pspsps: o painel lateral
+
+<img src="imagens/pspsps-andando.svg" width="380" alt="Pintinho andando até o pote de ração, com a barra em 60%"> <img src="imagens/pspsps-chegou.svg" width="380" alt="Pintinho sentado, feliz, ao lado do pote: tarefa terminada">
+
+O Pintinho anda até o pote conforme a tarefa avança. O painel mostra a porcentagem, os passos, o que o Claude está fazendo agora, os agentes, as permissões (uma patinha para cada) e as suas outras conversas abertas, começando pelas que esperam por você.
+
+Enquanto o Claude escreve um arquivo ou um comando, as últimas linhas aparecem ao vivo. Embaixo fica a lista de arquivos da tarefa, e o botão "Ver" mostra a última mudança em verde e vermelho. Arquivos mudados por um comando não entram na lista.
+
+Ele abre sozinho em toda conversa. Se você fechar, ele volta no seu próximo pedido, pelo botão "Pspsps" na faixa ou escrevendo `pspsps`. A porcentagem conta os passos da lista do Claude: se ele não fizer uma lista, o painel mostra só a ação do momento.
+
+### A mimir: continuar em uma conversa nova
+
+<img src="imagens/mimir.svg" width="150" alt="Pintinho cochilando">
+
+Conversa longa gasta mais a cada mensagem. O "A mimir" guarda em um bilhete curto onde você parou, e uma conversa nova começa dali sem reler a antiga.
+
+- **Guardar:** clique em "A mimir" na faixa ou escreva só `a mimir` e envie.
+- **Acordar:** abra uma conversa nova e mande a primeira mensagem. O Pintinho pergunta se quer levar o bilhete junto. Sem resposta em 1 minuto, a mensagem segue sem ele, e o bilhete continua guardado.
+
+O básico é grátis: último pedido, passos, arquivos mexidos e a pasta. Com a conversa ainda quentinha, dá para pedir também um resumo do Claude, que gasta uma resposta curta. Acordar gasta uns 350 tokens.
+
+### Pintinho na porta: conversa grande que esfriou
+
+<img src="imagens/porta.svg" width="150" alt="Pintinho com o novelo e um floco de neve: a conversa esfriou">
+
+Depois de um tempo parada (em geral 1 hora), a conversa esfria, e a próxima mensagem faz o Claude reler tudo. Se ela tiver uns 180 mil tokens ou mais, o Pintinho segura a mensagem e pergunta: "Mandar assim mesmo", "A mimir" ou "Cancelar". Nos dois últimos, o texto volta para a caixa de mensagem. Sem resposta em 1 minuto, a mensagem segue.
+
+### Caixa de areia: liberar espaço sem perder detalhes
+
+<img src="imagens/areia.svg" width="180" alt="Cadu enterrando papéis na caixa de areia">
+
+O `/compact` resume tudo. A caixa de areia tira só as saídas de ferramentas que você marcar: erros antigos, buscas, versões velhas de um arquivo. As suas mensagens e as respostas do Claude nunca saem. O que sai fica guardado em um arquivo, e o Claude pode reler se precisar. Das imagens não fica cópia. Limpar não gasta tokens, mas a mensagem seguinte relê a conversa uma vez: a melhor hora é quando ela esfriou.
+
+### Ração: quando o Claude está demorando
+
+<img src="imagens/racao.svg" width="150" alt="Ricardo feliz, com ração caindo no pote">
+
+A ração pede ao Claude para dividir o trabalho entre vários agentes ao mesmo tempo. Termina mais rápido quando dá para dividir, mas gasta mais tokens. No meio de uma tarefa, escreva só `ração` e envie, ou clique em "Dar ração", que aparece no Pspsps depois de 2 minutos. Cada porção libera mais agentes: até 3, depois 6, depois 10.
+
+### Ajudantes mais simples: para gastar menos
+
+**Vem ligado.** O mod acrescenta às instruções do Claude um pedido para passar as partes simples e volumosas (procurar em muitos arquivos, tirar dados de textos longos) para ajudantes de modelos mais baratos, Haiku ou Sonnet. As decisões e o texto final ficam com o modelo que você escolheu, e cada ajudante aparece como um filhote. É um pedido, não uma regra: às vezes o Claude pode esquecer ou exagerar.
+
+Para desligar ou ligar nas próximas conversas: `/gatos ajudantes`.
+
+## Os miados
 
 | Quem mia | Quando | Som |
 | --- | --- | --- |
 | Pintinho | o Claude terminou a resposta | [ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/terminei.wav) |
 | Ricardo | o Claude precisa de você, para uma pergunta ou uma permissão | [ouvir](https://raw.githubusercontent.com/freitasgv/gatos-para-o-claude/main/medidor-de-uso/sons/preciso.wav) |
 
-São gravações de gatos de verdade. Para desligar: `/gatos silêncio`.
+São gravações de gatos de verdade. Para mudar o volume: `/gatos volume 40`, de 0 a 100. Para desligar: `/gatos silêncio`.
 
 ## Como instalar
 
@@ -78,10 +125,19 @@ Digite na caixa de mensagem:
 
 | Comando | O que faz |
 | --- | --- |
-| `/gatos` | abre o painel dos filhotes (os agentes trabalhando) |
+| `/pspsps` ou `/gatos` | abre o painel com o andamento das tarefas |
+| `/areia` | abre a caixa de areia |
+| `/mimir` | guarda em um bilhete onde você parou |
+| `/mimir ver` | mostra os bilhetes guardados |
+| `/racao` | guarda ração para a próxima tarefa |
+| `/racao <tarefa>` | já começa a tarefa com ração |
 | `/gatos teste` | testa os avisos e os miados |
 | `/gatos silêncio` | desliga os miados |
 | `/gatos miar` | liga de novo |
+| `/gatos volume 40` | muda o volume dos miados, de 0 a 100 (também no Pspsps) |
+| `/gatos ajudantes` | desliga ou liga os ajudantes mais simples |
+
+O aplicativo segura comandos com barra até a tarefa acabar. No meio dela, escreva sem a barra: `pspsps`, `areia`, `ração` ou `a mimir`.
 
 ## Se não aparecer
 
@@ -92,9 +148,28 @@ Digite na caixa de mensagem:
 
 Se copiou as pastas, apague a do mod de dentro de `skills` e reabra o Claude. Se instalou como plugin, remova em Plugins.
 
+## O que gasta tokens
+
+A faixa e o painel não gastam: rodam no próprio computador. Gastam:
+
+- as instruções dos ajudantes, umas 400 palavras no começo de cada conversa;
+- a ração, que chama mais agentes;
+- o "A mimir", só ao pedir o resumo do Claude ou ao acordar um bilhete.
+
 ## Privacidade
 
-Os mods não gastam tokens e não enviam nada pela internet. O medidor guarda no próprio computador só as porcentagens e os horários dos limites, os avisos já dados e se os miados estão desligados. O painel mostra o nome e a atividade dos agentes, sem gravar. No Windows, o miado toca por um PowerShell oculto.
+O mod não tem servidor, não coleta dados e não abre conexão própria com a internet. O que vai para o Claude, dentro da sua própria conversa, são os itens da lista acima.
+
+Fica guardado só no seu computador:
+
+| O quê | Por quanto tempo |
+| --- | --- |
+| **Bilhetes do "A mimir":** último pedido, passos, pasta, arquivos mexidos e o resumo, se você pediu | os 10 últimos, por até 30 dias; dá para ler e apagar em "Ver" |
+| **Resumo de cada conversa para o Pspsps:** nome da pasta, primeira linha do pedido, passos e ação do momento | sai da lista depois de 12 horas |
+| **Caixa de areia:** o texto das saídas que você tirou, sem filtro, em arquivos junto do histórico da conversa | o mod não apaga |
+| **Medidores e preferências:** porcentagens e horários dos limites, tamanho da conversa e quando ela esfria, avisos já dados, volume, silêncio e ajudantes | até 60 dias as anotações de cada conversa; o resto, até mudar |
+
+O bilhete tira as senhas e chaves que reconhece, mas pode deixar passar alguma: dê uma olhada se a conversa tinha uma. No Windows, o miado toca por um PowerShell oculto.
 
 ## Créditos
 
